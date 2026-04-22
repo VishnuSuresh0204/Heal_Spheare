@@ -1,11 +1,11 @@
-from django.shortcuts import render,redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from .models import *
-from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
 from django.contrib.auth.hashers import make_password, check_password
 from django.contrib import messages
 from django.db.models import Q
 from datetime import date, datetime
+import os
 
 # Create your views here.
 
@@ -32,15 +32,6 @@ def login(request):
             messages.success(request, "Logged in as Admin")
             return redirect('/admin_home/')
 
-        elif user.userType == "Lab":
-            lab = LabReg.objects.filter(user=user,status="labApprove").first()
-            if lab:
-                request.session['uid'] = lab.id  # Store LabReg ID
-                messages.success(request, "Login Successful as Lab")
-                return redirect('/lab_home/')
-            else:
-                messages.error(request, "Lab profile not found.")
-                return redirect('/login/')
 
         elif user.userType == "User":
             user_profile = UserReg.objects.filter(user=user,status="userApprove").first()
@@ -52,14 +43,32 @@ def login(request):
                 messages.error(request, "User profile not found.")
                 return redirect('/login/')
 
-        elif user.userType == "Collector":
-            collector = Collector.objects.filter(user=user,status="collectorApprove").first()
-            if collector:
-                request.session['uid'] = collector.id  # Store Collector ID
-                messages.success(request, "Login Successful as Collector")
-                return redirect('/collector_home/')
+        elif user.userType == "Doctor":
+            doctor = Doctor.objects.filter(loginId=user).first()
+            if doctor:
+                if user.is_active: # Assuming is_active is used for approval
+                     request.session['uid'] = doctor.id
+                     messages.success(request, "Login Successful as Doctor")
+                     return redirect('/doctorHome/')
+                else:
+                    messages.error(request, "Doctor profile not approved.")
+                    return redirect('/login/')
             else:
-                messages.error(request, "Collector profile not approved.")
+                messages.error(request, "Doctor profile not found.")
+                return redirect('/login/')
+
+        elif user.userType == "Pharmacist":
+            pharmacist = Pharmacist.objects.filter(loginId=user).first()
+            if pharmacist:
+                if user.is_active:
+                    request.session['uid'] = pharmacist.id
+                    messages.success(request, "Login Successful as Pharmacist")
+                    return redirect('/pharmaHome/')
+                else:
+                    messages.error(request, "Pharmacist profile not approved.")
+                    return redirect('/login/')
+            else:
+                messages.error(request, "Pharmacist profile not found.")
                 return redirect('/login/')
 
         else:
@@ -92,8 +101,10 @@ def client_reg(request):
             contact=contact,
             email=email,
             address=address,
-            health=health,password=password,
+            health=health,
+            password=password,
             image=image,
+            gender=request.POST.get("gender"),
             status="userApprove"
         )
 
@@ -104,35 +115,6 @@ def client_reg(request):
 
 
 
-def lab_reg(request):
-    if request.method == 'POST':
-        name = request.POST["fname"]
-        location = request.POST["loc"]
-        contact = request.POST["phone"]
-        email = request.POST["email"]
-        password = request.POST["password"]
-        address = request.POST["address"]
-        image = request.FILES.get("image")
-
-        if Login.objects.filter(email=email).exists():
-            messages.error(request, "Email already registered.")
-            return redirect('/lab_reg')
-
-        user = Login.objects.create(email=email, password=password, userType="Lab")
-        LabReg.objects.create(
-            user=user,
-            name=name,
-            location=location,
-            contact=contact,
-            email=email,password=password,
-            address=address,
-            image=image
-        )
-
-        messages.success(request, "Lab Registered Successfully!")
-        return redirect("/login")
-
-    return render(request, 'lab_reg.html')
 
 # def staff_reg(request):
 #     if request.method == 'POST':
@@ -169,13 +151,6 @@ def admin_client(request):
     data = UserReg.objects.all()
     return render(request,'admin_client.html',{"data":data})
 
-def admin_lab(request):
-    data = LabReg.objects.all()
-    return render(request,'admin_lab.html',{"data":data})
-
-def admin_staff(request):
-    data = Collection_Staff.objects.all()
-    return render(request,'admin_staff.html',{"data":data})
 
 def admin_action(request):
     id = request.GET.get("id")
@@ -190,237 +165,8 @@ def admin_action(request):
         client.status = "userApprove"
         client.save()
         return redirect("/admin_client")
-    elif(action == "labBlock"):
-        client = LabReg.objects.get(id = id)
-        client.status = "labBlock"
-        client.save()
-        return redirect("/admin_lab")
-    elif(action == "labApprove"):
-        client = LabReg.objects.get(id = id)
-        client.status = "labApprove"
-        client.save()
-        return redirect("/admin_lab")
-    elif(action == "staffApprove"):
-        client = Collection_Staff.objects.get(id = id)
-        client.status = "staffApprove"
-        client.save()
-        return redirect("/admin_staff")
-    elif(action == "staffBlock"):
-        client = Collection_Staff.objects.get(id = id)
-        client.status = "staffBlock"
-        client.save()
-        return redirect("/admin_staff")
-    elif(action == "collectorApprove"):
-        client = Collector.objects.get(id=id)
-        client.status = "collectorApprove"
-        client.save()
-        return redirect("/admin_view_collectors")
-    elif(action == "collectorBlock"):
-        client = Collector.objects.get(id=id)
-        client.status = "collectorBlock"
-        client.save()
-        return redirect("/admin_view_collectors")
-    elif(action == "testDel"):
-        client = Tests.objects.get(id = id)
-        client.delete()
-        return redirect("/admin_tests")
 
-def admin_tests(request):
-    data = Tests.objects.all()
-    return render(request,'admin_tests.html',{"data":data})
 
-def admin_edit_test(request):
-    test_id = request.GET.get('id')
-    test_obj = Tests.objects.get(id=test_id)
-    
-    if request.method == "POST":
-        test_obj.test = request.POST.get('test')
-        test_obj.description = request.POST.get('description')
-        test_obj.price = request.POST.get('price')
-        test_obj.save()
-        return redirect('/admin_tests')
-        
-    return render(request, 'admin_edit_test.html', {'test_obj': test_obj})
-
-def admin_view_collectors(request):
-    data = Collector.objects.all()
-    return render(request,'admin_view_collectors.html',{"data":data})
-
-def admin_orders(request):
-    bookins = Bookings.objects.all().order_by("-id")
-    # data = Slots.objects.all().order_by("-id")
-    return render(request,'admin_orders.html',{"data":bookins})
-
-def admin_payments(request):
-    data = Payment.objects.all()
-    return render(request,'admin_payments.html',{"data":data})
-
-def lab_home(request):
-    return render(request,'lab_home.html')
-
-def profile_lab(request):
-    uid = request.session.get("uid")
-    data = LabReg.objects.get(id = uid)
-    return render(request,'lab_profile.html',{'data':data})
-
-def lab_add_collector(request):
-    userid = request.session.get("uid")
-    lab = LabReg.objects.get(id=userid)
-    if request.method == 'POST':
-        name = request.POST["name"]
-        contact = request.POST["phone"]
-        email = request.POST["email"]
-        password = request.POST["password"]
-        address = request.POST["address"]
-        image = request.FILES.get("image")
-
-        if Login.objects.filter(email=email).exists():
-            messages.error(request, "Email already registered.")
-            return redirect('/lab_add_collector')
-
-        user = Login.objects.create(email=email, password=password, userType="Collector")
-        Collector.objects.create(
-            user=user,
-            lab=lab,
-            name=name,
-            contact=contact,
-            email=email,
-            password=password,
-            address=address,
-            image=image,
-            status="collectorApprove"
-        )
-
-        messages.success(request, "Collector Added Successfully!")
-        return redirect("/lab_view_collectors")
-
-    return render(request, 'lab_add_collector.html')
-
-def lab_view_collectors(request):
-    userid = request.session.get("uid")
-    data = Collector.objects.filter(lab__id=userid)
-    return render(request, 'lab_view_collectors.html', {"data": data})
-
-def lab_assign_collector(request):
-    userid = request.session.get("uid")
-    book_id = request.GET.get("id")
-    booking = Bookings.objects.get(id=book_id)
-    collectors = Collector.objects.filter(lab__id=userid, status="collectorApprove")
-
-    if request.method == 'POST':
-        collector_id = request.POST.get("collector")
-        collector = Collector.objects.get(id=collector_id)
-        booking.collector = collector
-        booking.save()
-        messages.success(request, f"Assigned {collector.name} to this booking.")
-        return redirect("/lab_slots")
-
-    return render(request, 'lab_assign_collector.html', {"booking": booking, "collectors": collectors})
-
-def update_lab(request):
-    id=request.GET.get("id")
-    lab = LabReg.objects.get(id=id)
-
-    if request.method == "POST":
-        lab.name = request.POST.get("name")
-        lab.location = request.POST.get("location")
-        lab.contact = request.POST.get("contact")
-        lab.email = request.POST.get("email")
-        lab.address = request.POST.get("address")
-        
-        if request.FILES.get("image"):
-            lab.image = request.FILES.get("image")
-
-        lab.save()
-        return redirect("/profile_lab/") 
-
-    return render(request, "lab_update.html", {"lab": lab})
-
-def lab_tests(request):
-    userid = request.session.get("uid")
-    lab = LabReg.objects.get(id=userid)
-    data = Tests.objects.filter(lab__id = userid)
-    if request.POST:
-        test = request.POST["test"]
-        description = request.POST["description"]
-        price = request.POST["price"]
-        if Tests.objects.filter(Q(lab__id = userid) & Q(test = test)).exists():
-            messages.info(request,"This test alredy eexists")
-        else:
-            toTest = Tests.objects.create(lab = lab,
-                                        test = test,
-                                        description = description,
-                                        price = price)
-            toTest.save()
-    return render(request,'lab_tests.html',{"data":data})
-
-def labDelTest(request):
-    id = request.GET.get("id")
-    Task = Tests.objects.get(id = id)
-    Task.delete()
-    return redirect("/lab_tests")
-
-def lab_slots(request):
-    userid = request.session["uid"]
-    lab = LabReg.objects.get(id=userid)
-    today = date.today()
-
-    if request.POST:
-        post_date = request.POST["date"]
-        post_time = request.POST["time"]
-        if Slots.objects.filter(Q(lab__id=userid) & Q(date=post_date) & Q(time=post_time)).exists():
-            messages.info(request, "This slot already exists")
-        else:
-            toTest = Slots.objects.create(lab=lab, date=post_date, time=post_time)
-            toTest.save()
-
-    # 1. Automatically delete unbooked slots where the date has passed
-    past_unbooked_slots = Slots.objects.filter(
-        lab__id=userid,
-        date__lt=today,
-        user__isnull=True  # Unbooked slots
-    )
-    past_unbooked_slots.delete()
-
-    # 2. Show the slot according to the date means today & future
-    # BUT keep past slots if they are booked (user is not null) 
-    # so the lab can upload their reports or see their history.
-    slots = Slots.objects.filter(
-        Q(lab__id=userid) &
-        (Q(date__gte=today) | Q(date__lt=today, user__isnull=False))
-    ).order_by("date", "time")
-
-    return render(request, 'lab_slots.html', {"slots": slots})
-
-def lab_delSlot(request):
-    id = request.GET.get("id")
-    slot = Slots.objects.get(id = id)
-    # Only allow deleting unbooked slots
-    if not Bookings.objects.filter(slot = slot).exists():
-        slot.delete()
-        messages.success(request, "Slot Deleted Successfully")
-    else:
-        messages.error(request, "Cannot delete a booked slot")
-    return redirect("/lab_slots")
-
-def lab_completed(request):
-    id = request.GET.get("id")
-    Task = Slots.objects.get(id = id)
-    Task.testStatus = 1
-    Task.save()
-    messages.info(request,"Test marked as completed.")
-    return redirect("/lab_slots")
-
-def lab_addReport(request):
-    id = request.GET.get("id")
-    Task = Slots.objects.get(id = id)
-    if request.POST:
-        report = request.FILES["report"]
-        Task.report = report
-        Task.save()
-        messages.success(request, "Result Updated Successfully")
-        return redirect("/lab_slots")
-    return render(request,"lab_addReport.html")
 
 def profile_user(request):
     userid = request.session.get("uid")
@@ -436,12 +182,20 @@ def update_user(request):
     user_reg = UserReg.objects.get(id=userid)
 
     if request.method == "POST":
-        user_reg.first_name = request.POST.get("fname")
-        user_reg.last_name = request.POST.get("lname")
-        user_reg.contact = request.POST.get("phone")
-        user_reg.email = request.POST.get("email")
-        user_reg.address = request.POST.get("address")
-        user_reg.health = request.POST.get("health")
+        if request.POST.get("fname"):
+            user_reg.first_name = request.POST.get("fname")
+        if request.POST.get("lname"):
+            user_reg.last_name = request.POST.get("lname")
+        if request.POST.get("phone"):
+            user_reg.contact = request.POST.get("phone")
+        if request.POST.get("email"):
+            user_reg.email = request.POST.get("email")
+        if request.POST.get("address"):
+            user_reg.address = request.POST.get("address")
+        if request.POST.get("health"):
+            user_reg.health = request.POST.get("health")
+        if request.POST.get("gender"):
+            user_reg.gender = request.POST.get("gender")
         
         if request.FILES.get("image"):
             user_reg.image = request.FILES.get("image")
@@ -455,152 +209,512 @@ def update_user(request):
 def user_home(request):
     return render(request,'user_home.html')
 
-def user_labs(request):
-    data = LabReg.objects.all()
-    return render(request,'user_labs.html',{"data":data})
-
-def user_slots(request):
-    labid = request.GET.get("id")
-    lab = LabReg.objects.get(id = labid)
-    today = date.today()
-    data = Slots.objects.filter(Q(lab__id = labid) & Q(date__gt = today))
-    return render(request,'user_slots.html',{"data":data,"lab":lab.name})
-
-def user_bookslot(request):
-    userid = request.session["uid"]
-    user = UserReg.objects.get(id = userid)
-    slotid = request.GET.get("id")
-    slot = Slots.objects.get(id = slotid)
-    data = Tests.objects.filter(lab__id = slot.lab.id)
-    if request.POST:
-        testid = request.POST['test']
-        test = Tests.objects.get(id = testid)
-        slot.user = user
-        slot.save()
-        to_bookin = Bookings.objects.create(slot = slot,
-                                            user = user,
-                                            test = test)
-        to_bookin.save()
-        messages.info(request,"Test Booked")
-        return redirect(f"/user_slots?id={slot.lab.id}")
-    return render(request,'user_bookslot.html',{"data":data})
-
-def user_bookings(request):
-    uid = request.session["uid"]
-    user = UserReg.objects.get(id = uid)
-    bookings = Bookings.objects.filter(slot__user__id = uid)
-    slot = Slots.objects.filter(user__id=uid).order_by("-id")
-    return render(request,'user_bookings.html',{"data":bookings})
-
-def user_edit_booking(request):
-    bid = request.GET.get("id")
-    booking = Bookings.objects.get(id = bid)
-    tests = Tests.objects.filter(lab = booking.slot.lab)
-    if request.method == 'POST':
-        testid = request.POST.get("test")
-        test = Tests.objects.get(id = testid)
-        booking.test = test
-        booking.save()
-        messages.success(request, "Booking Updated Successfully")
-        return redirect('/user_bookings')
-    return render(request, 'user_edit_booking.html', {'booking': booking, 'tests': tests})
-
-def user_tests(request):
-    data = Tests.objects.all()
-    return render(request,'user_tests.html',{"data":data})
-
-def user_pay(request):
-    userid = request.session["uid"]
-    user = UserReg.objects.get(id = userid)
-    bid = request.GET.get("bid")
-    bookin = Bookings.objects.get(id = bid)
-    amount = bookin.test.price
-    if request.POST:
-        payment = Payment.objects.create(amount = amount,
-                                        booking = bookin)
-        payment.save()
-        bookin.slot.testStatus = 2
-        bookin.slot.save()
-        return redirect(f"/user_bookings")
-    return render(request,'user_pay.html',{"amt":amount})
-
-def user_payments(request):
-    userid = request.session["uid"]
-    data = Payment.objects.filter(booking__user__id = userid)
-    return render(request,'user_payments.html',{"data":data})
 
 
-def collector_home(request):
-    userid = request.session.get("uid")
-    if not userid:
-        return redirect('/login/')
-    data = Collector.objects.get(id=userid)
-    return render(request, 'collector_home.html', {"data": data})
 
-def collector_assignments(request):
-    cid = request.session.get("uid")
-    # Show bookings assigned to this collector where collection is not done yet or just all for history
-    data = Bookings.objects.filter(collector__id=cid).order_by("-id")
-    return render(request, 'collector_assignments.html', {"data": data})
 
-def collector_update_status(request):
-    bid = request.GET.get("id")
-    booking = Bookings.objects.get(id=bid)
-    booking.collection_status = "Collected"
-    booking.save()
-    messages.success(request, "Collection status updated to 'Collected'.")
-    return redirect('/collector_assignments/')
 
-def staff_home(request):
-    return render(request,'staff_Home.html')
+# ============================================================
+# PHARMACY VIEWS
+# ============================================================
 
-def profile_staff(request):
-    uid = request.session.get("uid")
-    data = Collection_Staff.objects.get(id = uid)
-    return render(request,'staff_profile.html',{'data':data})
-
-def update_staff(request):
-    id=request.GET.get("id")
-    lab = Collection_Staff.objects.get(id=id)
-
+def doctor_register(request):
     if request.method == "POST":
-        lab.name = request.POST.get("name")
-        lab.location = request.POST.get("location")
-        lab.contact = request.POST.get("contact")
-        lab.email = request.POST.get("email")
-        lab.address = request.POST.get("address")
-
-        lab.save()
-        return redirect("/profile_staff/") 
-
-    return render(request, "staff_update.html", {"lab": lab})
-
-def user_tests(request):
-    data = Tests.objects.all()
-    return render(request,'user_tests.html',{"data":data})
-
-
-def staff_slots(request):
-    userid = request.session["uid"]
-    lab = LabReg.objects.get(id = userid)
-    data = Slot.objects.filter(test__lab = lab)
-    # data = Slots.objects.filter(lab__id=userid).order_by("-id")
-    bookins = Bookings.objects.filter(slot__lab__id = userid).order_by("-id")
-    return render(request,'staff_test_details.html',{"data":bookins})
-
-def staff_slots(request):
-    userid = request.session["uid"]
-    lab = LabReg.objects.get(id = userid)
-    if request.POST:
-        date = request.POST["date"]
-        time = request.POST["time"]
-        if Slots.objects.filter(Q(lab__id = userid) & Q(date = date) & Q(time = time)).exists():
-            messages.info(request,"This slot alredy eexists")
+        name = request.POST.get("name")
+        email = request.POST.get("email")
+        phone = request.POST.get("phone")
+        password = request.POST.get("password")
+        address = request.POST.get("address")
+        medical_license_number = request.POST.get("medical_license_number")
+        specialization = request.POST.get("specialization")
+        image = request.FILES.get("image")
+        if Login.objects.filter(email=email).exists():
+            messages.error(request, "User already exists")
+        elif Doctor.objects.filter(phone=phone).exists():
+            messages.error(request, "This phone number is already registered")
         else:
-            toTest = Slots.objects.create(lab = lab,
-                                        date = date,
-                                        time = time)
-            toTest.save()
-    # data = Slots.objects.filter(lab__id=userid).order_by("-id")
-    bookins = Bookings.objects.filter(slot__lab__id = userid).order_by("-id")
-    return render(request,'staff_slote.html',{"data":bookins})
+            new_user = Login.objects.create(email=email, password=password, userType="Doctor", is_active=0)
+            Doctor.objects.create(name=name, email=email, phone=phone, address=address,
+                                  image=image, medical_license_number=medical_license_number,
+                                  specialization=specialization, loginId=new_user)
+            messages.success(request, "Doctor registration successful. Awaiting Admin approval.")
+            return redirect("/login")
+    return render(request, "doctor_reg.html")
+
+
+def pharmacist_register(request):
+    if request.method == "POST":
+        name = request.POST.get("name")
+        email = request.POST.get("email")
+        phone = request.POST.get("phone")
+        password = request.POST.get("password")
+        address = request.POST.get("address")
+        pharmacy_license_number = request.POST.get("pharmacy_license_number")
+        pharmacy_name = request.POST.get("pharmacy_name")
+        image = request.FILES.get("image")
+        if Login.objects.filter(email=email).exists():
+            messages.error(request, "User already exists")
+        elif Pharmacist.objects.filter(phone=phone).exists():
+            messages.error(request, "This phone number is already registered")
+        else:
+            new_user = Login.objects.create(email=email, password=password, userType="Pharmacist", is_active=0)
+            Pharmacist.objects.create(name=name, email=email, phone=phone, address=address,
+                                      image=image, loginId=new_user,
+                                      pharmacy_license_number=pharmacy_license_number,
+                                      pharmacy_name=pharmacy_name)
+            messages.success(request, "Pharmacist registration successful. Awaiting Admin approval.")
+            return redirect("/login")
+    return render(request, "pharmacist_reg.html")
+
+
+def pharmaHome(request):
+    return render(request, "Pharmacist/index.html")
+
+
+def doctorHome(request):
+    return render(request, "doctor/index.html")
+
+
+# --- Pharmacist views ---
+
+def pharmaProfile(request):
+    uid = request.session.get("uid")
+    data = Pharmacist.objects.filter(id=uid)
+    return render(request, "Pharmacist/pharmacist_Profile.html", {"data": data})
+
+
+def update_pharmaProfile(request):
+    uid = request.session.get("uid")
+    data = Pharmacist.objects.get(id=uid)
+    if request.method == "POST":
+        data.name = request.POST.get("name")
+        data.phone = request.POST.get("phone")
+        data.address = request.POST.get("address")
+        data.pharmacy_license_number = request.POST.get("pharmacy_license_number")
+        data.pharmacy_name = request.POST.get("pharmacy_name")
+        if request.FILES.get("image"):
+            data.image = request.FILES.get("image")
+        data.save()
+        messages.success(request, "Profile updated successfully")
+        return redirect("/pharmaProfile/")
+    return render(request, "Pharmacist/update_pharmacist_Profile.html", {"data": [data]})
+
+
+def addmedicine(request):
+    uid = request.session.get("uid")
+    ph = Pharmacist.objects.get(id=uid)
+    if request.method == "POST":
+        name = request.POST.get("name")
+        price = request.POST.get("price")
+        desc = request.POST.get("desc")
+        qty = request.POST.get("qty")
+        mdate = request.POST.get("date")
+        expiry = request.POST.get("expiry")
+        side_effects = request.POST.get("side_effects")
+        orginal_Price = request.POST.get("orginal_Price")
+        image = request.FILES.get("image")
+        Medicine.objects.create(name=name, price=price, desc=desc, qty=qty, image=image,
+                                date=mdate, expiry=expiry, side_effects=side_effects,
+                                orginal_Price=orginal_Price, pid=ph)
+        messages.success(request, "Medicine added successfully")
+        return redirect("/view_medicine_pharma/")
+    return render(request, "Pharmacist/addmedicine.html")
+
+
+def view_medicine_pharma(request):
+    uid = request.session.get("uid")
+    ph = Pharmacist.objects.get(id=uid)
+    data = Medicine.objects.filter(pid=ph)
+    return render(request, "Pharmacist/view_medicine.html", {"data": data})
+
+
+def update_medicine(request):
+    mid = request.GET.get("id")
+    data = Medicine.objects.filter(id=mid)
+    if request.method == "POST":
+        name = request.POST.get("name")
+        price = request.POST.get("price")
+        desc = request.POST.get("desc")
+        qty = request.POST.get("qty")
+        mdate = request.POST.get("date")
+        expiry = request.POST.get("expiry")
+        if mdate == "": mdate = None
+        if expiry == "": expiry = None
+        side_effects = request.POST.get("side_effects")
+        orginal_Price = request.POST.get("orginal_Price")
+        if request.FILES.get("image"):
+            data.update(name=name, price=price, desc=desc, qty=qty, date=mdate,
+                        expiry=expiry, side_effects=side_effects, orginal_Price=orginal_Price,
+                        image=request.FILES.get("image"))
+        else:
+            data.update(name=name, price=price, desc=desc, qty=qty, date=mdate,
+                        expiry=expiry, side_effects=side_effects, orginal_Price=orginal_Price)
+        messages.success(request, "Updated successfully")
+        return redirect("/view_medicine_pharma/")
+    return render(request, "Pharmacist/update_medicine.html", {"data": data})
+
+
+def delete_med(request):
+    mid = request.GET.get("id")
+    Medicine.objects.filter(id=mid).delete()
+    messages.success(request, "Medicine Deleted")
+    return redirect("/view_medicine_pharma/")
+
+
+def sales_Medicine(request):
+    return render(request, "Pharmacist/sales_Medicine.html")
+
+
+def pharmacist_view_orders(request):
+    uid = request.session.get("uid")
+    ph = Pharmacist.objects.get(id=uid)
+    orders = MedicineOrder.objects.filter(Pharmacist=ph, status="Placed")
+    if request.method == "POST":
+        oid = request.POST.get("order_id")
+        MedicineOrder.objects.filter(id=oid).update(status="Confirmed")
+        messages.success(request, "Order Confirmed!")
+        return redirect("/pharmacist_view_orders/")
+    return render(request, "Pharmacist/view_orders.html", {"orders": orders})
+
+
+# --- Doctor views ---
+
+def doctorProfile(request):
+    uid = request.session.get("uid")
+    data = Doctor.objects.filter(id=uid)
+    return render(request, "doctor/DoctorProfile.html", {"data": data})
+
+
+def update_doctorProfile(request):
+    uid = request.session.get("uid")
+    data = Doctor.objects.get(id=uid)
+    if request.method == "POST":
+        data.name = request.POST.get("name")
+        data.phone = request.POST.get("phone")
+        data.address = request.POST.get("address")
+        data.medical_license_number = request.POST.get("medical_license_number")
+        data.specialization = request.POST.get("specialization")
+        if request.FILES.get("image"):
+            data.image = request.FILES.get("image")
+        data.save()
+        messages.success(request, "Profile updated successfully")
+        return redirect("/doctorProfile/")
+    return render(request, "doctor/update_DoctorProfile.html", {"data": [data]})
+
+
+def doc_view_bookings(request):
+    uid = request.session.get("uid")
+    dr = Doctor.objects.get(id=uid)
+    view = DoctorAppointments.objects.filter(did=dr)
+    # Build a set of user IDs that already have a prescription from this doctor
+    prescribed_uids = set(
+        Prescription.objects.filter(doctor=dr).values_list("uid_id", flat=True)
+    )
+    # Map uid_id -> prescription_id for direct link building in template
+    uid_to_presc_id = {
+        p.uid_id: p.id
+        for p in Prescription.objects.filter(doctor=dr)
+    }
+    return render(request, "doctor/doc_view_bookings.html", {
+        "view": view,
+        "prescribed_uids": prescribed_uids,
+        "uid_to_presc_id": uid_to_presc_id,
+    })
+
+
+def doc_view_prescription(request):
+    uid = request.session.get("uid")
+    dr = Doctor.objects.get(id=uid)
+    appointment_id = request.GET.get("aid")
+    
+    # Get the exact prescription linked to this appointment (since our new fix)
+    presc = Prescription.objects.filter(doctor=dr, appointment_id=appointment_id).first()
+    
+    # Fallback to the classic lookup for older database entries created before the foreign key was added
+    if not presc:
+        presc = Prescription.objects.filter(
+            doctor=dr, 
+            uid=DoctorAppointments.objects.get(id=appointment_id).uid
+        ).last()
+
+    if not presc:
+        messages.error(request, "No prescription found for this appointment.")
+        return redirect("/doc_view_bookings/")
+        
+    return render(request, "Doctor/doc_view_prescription.html", {"i": presc})
+
+
+def accept_doc_booking(request):
+    bid = request.GET.get("bid")
+    DoctorAppointments.objects.filter(id=bid).update(status="Accepted")
+    messages.success(request, "Booking Approved")
+    return redirect("/doc_view_bookings/")
+
+
+def decline_doc_booking(request):
+    bid = request.GET.get("bid")
+    DoctorAppointments.objects.filter(id=bid).update(status="Decline")
+    messages.success(request, "Booking Declined")
+    return redirect("/doc_view_bookings/")
+
+
+def prescription_patient(request):
+    aid = request.GET.get("id")
+    appt = DoctorAppointments.objects.get(id=aid)
+    ph = Pharmacist.objects.all()
+    if request.method == "POST":
+        ph_id = request.POST.get("pharmacist")
+        meds = request.POST.get("medicines")
+        instr = request.POST.get("instructions")
+        Prescription.objects.create(
+            uid=appt.uid, doctor=appt.did, pharmacist_id=ph_id, 
+            medicines=meds, instructions=instr, appointment=appt
+        )
+        appt.status = "Prescribed"
+        appt.save()
+        messages.success(request, "Prescription created")
+        return redirect("/doc_view_bookings/")
+    return render(request, "doctor/prescription_patient.html", {"pharmacists": ph, "appointment": appt})
+
+
+# --- User pharmacy views ---
+
+def view_medicine(request):
+    data = Medicine.objects.all()
+    return render(request, "User/user_viewMedicine.html", {"data": data})
+
+
+def view_medicineDetails(request):
+    mid = request.GET.get("id")
+    data = Medicine.objects.filter(id=mid)
+    return render(request, "User/user_viewMedicineDetails.html", {"data": data})
+
+
+def _get_user_or_redirect(request, doc=False, ph=False):
+    """Helper: return (UserReg/Doctor/Pharmacist, None) or (None, redirect_response) if session invalid."""
+    uid = request.session.get("uid")
+    if not uid:
+        role = "Doctor" if doc else ("Pharmacist" if ph else "User")
+        messages.error(request, f"Please login as a {role} to access this page.")
+        return None, redirect("/login/")
+    
+    try:
+        if doc:
+            return Doctor.objects.get(id=uid), None
+        elif ph:
+            return Pharmacist.objects.get(id=uid), None
+        else:
+            return UserReg.objects.get(id=uid), None
+    except (UserReg.DoesNotExist, Doctor.DoesNotExist, Pharmacist.DoesNotExist):
+        messages.error(request, "Account not found. Please login again.")
+        return None, redirect("/login/")
+
+
+def add_to_cart(request):
+    user, redir = _get_user_or_redirect(request)
+    if redir:
+        return redir
+    mid = request.GET.get("id")
+    try:
+        med = Medicine.objects.get(id=mid)
+    except Medicine.DoesNotExist:
+        messages.error(request, "Medicine not found.")
+        return redirect("/view_medicine/")
+    MedicineOrder.objects.create(uid=user, mid=med, Pharmacist=med.pid, qty=1, total=med.price, status="in_cart")
+    messages.success(request, "Successfully Added to Cart")
+    return redirect("/view_medicine/")
+
+
+def place_order(request):
+    user, redir = _get_user_or_redirect(request)
+    if redir:
+        return redir
+    orders = MedicineOrder.objects.filter(uid=user, status="in_cart")
+    if request.method == "POST":
+        if not orders.exists():
+            messages.error(request, "Your cart is empty.")
+            return redirect("/view_medicine/")
+        for order in orders:
+            order.status = "Placed"
+            order.save()
+            if order.mid.qty > 0:
+                order.mid.qty -= 1
+                order.mid.save()
+        messages.success(request, "Order Placed Successfully! Waiting for Pharmacist Confirmation.")
+        return redirect("/user_home/")
+    return render(request, "User/place_order.html", {"orders": orders})
+
+
+def remove_from_cart(request):
+    user, redir = _get_user_or_redirect(request)
+    if redir:
+        return redir
+    oid = request.GET.get("id")
+    MedicineOrder.objects.filter(id=oid, uid=user).delete()
+    messages.success(request, "Item removed from cart.")
+    return redirect("/place_order/")
+
+
+def add_feedback(request):
+    user, redir = _get_user_or_redirect(request)
+    if redir:
+        return redir
+    if request.method == "POST":
+        text = request.POST.get("feedback_text")
+        rating = request.POST.get("rating")
+        Feedback.objects.create(user=user, feedback_text=text, rating=rating)
+        messages.success(request, "Feedback submitted! Thank you.")
+        return redirect("/user_home/")
+    return render(request, "User/add_feedback.html")
+
+
+def user_view_doctors(request):
+    data = Doctor.objects.filter(loginId__is_active=1)
+    return render(request, "User/view_doctors.html", {"data": data})
+
+
+def user_book_doctor(request):
+    user, redir = _get_user_or_redirect(request)
+    if redir:
+        return redir
+    did = request.GET.get("did")
+    dr = get_object_or_404(Doctor, id=did)
+    if request.method == "POST":
+        appt_date = request.POST.get("date")
+        appt_time = request.POST.get("time")
+        desc = request.POST.get("desc")
+        DoctorAppointments.objects.create(uid=user, did=dr, date=appt_date,
+                                          time=appt_time, desc=desc, status="Booked")
+        messages.success(request, "Appointment Booked Successfully!")
+        return redirect("/user_view_appointments/")
+    return render(request, "User/book_appointment.html", {"dr": dr})
+
+
+def user_view_appointments(request):
+    user, redir = _get_user_or_redirect(request)
+    if redir:
+        return redir
+    data = DoctorAppointments.objects.filter(uid=user).order_by("-id")
+    return render(request, "User/view_bookedappointment.html", {"data": data})
+
+
+def user_view_prescriptions(request):
+    user, redir = _get_user_or_redirect(request)
+    if redir:
+        return redir
+    data = Prescription.objects.filter(uid=user).order_by("-id")
+    return render(request, "User/view_prescription.html", {"data": data})
+
+
+def user_view_prescription_detail(request, id):
+    prescription = get_object_or_404(Prescription, id=id)
+    return render(request, "User/view_prescription_detail.html", {"i": prescription})
+
+
+def user_view_bought_history(request):
+    user, redir = _get_user_or_redirect(request)
+    if redir:
+        return redir
+    orders = MedicineOrder.objects.filter(uid=user, status="Paid").order_by("-id")
+    return render(request, "User/bought_history.html", {"orders": orders})
+
+
+def user_invoice(request):
+    user, redir = _get_user_or_redirect(request)
+    if redir:
+        return redir
+    data = MedicineOrder.objects.filter(uid=user, status="Paid").order_by("-id")
+    return render(request, "User/Invoice_details.html", {"invoice": data})
+
+
+def chat(request):
+    return redirect("/user_home/")
+
+
+# --- Admin pharmacy management ---
+
+def admin_view_doctors(request):
+    data = Doctor.objects.all()
+    return render(request, "Admin/admin_view_doctors.html", {"data": data})
+
+
+def admin_view_phar(request):
+    data = Pharmacist.objects.all()
+    return render(request, "Admin/admin_view_phar.html", {"data": data})
+
+
+def approve_doctor(request):
+    did = request.GET.get("did")
+    Login.objects.filter(id=did).update(is_active=1)
+    return redirect("/admin_view_doctors/")
+
+
+def reject_doctor(request):
+    did = request.GET.get("did")
+    Doctor.objects.filter(loginId_id=did).delete()
+    Login.objects.filter(id=did).delete()
+    return redirect("/admin_view_doctors/")
+
+
+def accept_pharma(request):
+    did = request.GET.get("did")
+    Login.objects.filter(id=did).update(is_active=1)
+    return redirect("/admin_view_phar/")
+
+
+def reject_pharma(request):
+    did = request.GET.get("did")
+    Pharmacist.objects.filter(loginId_id=did).delete()
+    Login.objects.filter(id=did).delete()
+    return redirect("/admin_view_phar/")
+
+
+def dr_viewMedicine(request):
+    query = request.GET.get("q", "")
+    if query:
+        data = Medicine.objects.filter(name__icontains=query)
+    else:
+        data = Medicine.objects.all()
+    return render(request, "Doctor/dr_viewMedicine.html", {"data": data, "query": query})
+
+
+def dr_viewMedicinedetails(request):
+    mid = request.GET.get("id")
+    data = Medicine.objects.filter(id=mid)
+    return render(request, "Doctor/dr_viewMedicinedetails.html", {"data": data})
+
+def invoice_detail(request, id):
+    order = get_object_or_404(MedicineOrder, id=id)
+    return render(request, "User/invoice_detail_view.html", {"order": order})
+
+def user_view_confirmed_orders(request):
+    user, redir = _get_user_or_redirect(request)
+    if redir:
+        return redir
+    orders = MedicineOrder.objects.filter(uid=user, status="Confirmed")
+    return render(request, "User/confirmed_orders.html", {"orders": orders})
+
+def payment_medicine(request):
+    oid = request.GET.get("oid")
+    order = get_object_or_404(MedicineOrder, id=oid)
+    if request.method == "POST":
+        order.status = "Paid"
+        order.save()
+        messages.success(request, "Payment Successful! Your order is being processed.")
+        return redirect("/user_home/")
+    return render(request, "User/payment_medicine.html", {"order": order})
+
+
+def pharmacist_view_prescriptions(request):
+    user, redir = _get_user_or_redirect(request, ph=True)
+    if redir:
+        return redir
+    data = Prescription.objects.filter(pharmacist=user).order_by("-id")
+    return render(request, "Pharmacist/view_prescriptions.html", {"data": data})
+
+def pharmacist_fulfill_presc(request):
+    pid = request.GET.get("id")
+    Prescription.objects.filter(id=pid).update(status="Fulfilled")
+    messages.success(request, "Prescription marked as Fulfilled.")
+    return redirect("/pharmacist_view_prescriptions/")
+
