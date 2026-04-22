@@ -1,0 +1,97 @@
+{% extends "Pharmacist/common.html" %}
+{% block content %}
+{% load static %}
+
+<!-- inner banner -->
+<section class="inner-banner py-5">
+    <div class="w3l-breadcrumb py-lg-5">
+        <div class="container pt-5 pb-sm-4 pb-2">
+            <h4 class="inner-text-title font-weight-bold pt-5">Update Profile</h4>
+            <ul class="breadcrumbs-custom-path">
+                <li><a href="/pharmaHome/">Home</a></li>
+                <li><i class="fas fa-angle-right mx-2"></i><a href="/pharmaProfile/">Profile</a></li>
+                <li class="active"><i class="fas fa-angle-right mx-2"></i>Edit</li>
+            </ul>
+        </div>
+    </div>
+</section>
+<!-- //inner banner -->
+
+<section class="w3l-contact-11 py-5" id="contact">
+    <div class="container py-lg-5 py-md-4 py-2">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="contact-right-info shadow rounded-lg p-lg-5 p-4 bg-white border">
+                    <h4 class="mb-4 fw-bold text-dark border-bottom pb-3">Edit Pharmacist Details</h4>
+                    
+                    <form method="POST" class="w3l-contact-1" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {% for i in data %}
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold small text-uppercase">Full Name <span class="text-danger">*</span></label>
+                                <input type="text" value="{{i.name}}" class="form-control" name="name" required placeholder="Enter full name">
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold small text-uppercase">Phone Number <span class="text-danger">*</span></label>
+                                <input type="text" value="{{i.phone}}" class="form-control" name="phone" required placeholder="Enter phone number">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-uppercase">Pharmacy Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" value="{{i.pharmacy_name}}" name="pharmacy_name" required placeholder="Enter pharmacy name">
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-uppercase">Pharmacy License Number <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" value="{{i.pharmacy_license_number}}" name="pharmacy_license_number" required placeholder="Enter license number">
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-uppercase">Pharmacy Address <span class="text-danger">*</span></label>
+                            <textarea class="form-control" name="address" required rows="3" placeholder="Enter full pharmacy address">{{i.address}}</textarea>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-uppercase">Profile Image</label>
+                            <div class="d-flex align-items-center bg-light p-3 rounded border">
+                                {% if i.image %}
+                                <img src="/media/{{i.image}}" class="img-fluid rounded shadow-sm me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                                {% endif %}
+                                <div class="flex-grow-1">
+                                    <input type="file" name="image" class="form-control">
+                                    <small class="text-muted mt-1 d-block">Leave empty to keep the current photo</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-between mt-5">
+                            <a href="/pharmaProfile/" class="btn btn-outline-secondary px-4">Cancel</a>
+                            <button type="submit" class="btn btn-style btn-primary">Save Changes</button>
+                        </div>
+                        {% endfor %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .form-control {
+        padding: 12px 15px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+    }
+    .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(var(--primary-rgb), 0.1);
+    }
+    .form-label {
+        color: #555;
+        margin-bottom: 8px;
+    }
+</style>
+
+{% endblock %}

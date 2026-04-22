@@ -1,0 +1,106 @@
+{% extends 'Pharmacist/common.html' %}
+{% load static %}
+{% block content %}
+
+<!-- inner banner -->
+<section class="inner-banner py-5">
+    <div class="w3l-breadcrumb py-lg-5">
+        <div class="container pt-5 pb-sm-4 pb-2">
+            <h4 class="inner-text-title font-weight-bold pt-5">Add Medicine</h4>
+            <ul class="breadcrumbs-custom-path">
+                <li><a href="/pharmaHome/">Home</a></li>
+                <li class="active"><i class="fas fa-angle-right mx-2"></i>Add Inventory</li>
+            </ul>
+        </div>
+    </div>
+</section>
+<!-- //inner banner -->
+
+<section class="w3l-contact-11 py-5" id="contact">
+    <div class="container py-lg-5 py-md-4 py-2">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="contact-right-info shadow rounded-lg p-lg-5 p-4 bg-white border">
+                    <h4 class="mb-4 fw-bold text-dark border-bottom pb-3">Medicine Information</h4>
+                    
+                    <form method="POST" class="w3l-contact-1" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-12 mb-4">
+                                <label class="form-label fw-bold small text-uppercase">Medicine Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="name" required placeholder="e.g. Paracetamol 500mg">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold small text-uppercase">Stock Quantity <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" name="qty" required placeholder="Available units">
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold small text-uppercase">Selling Price (₹) <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="price" required placeholder="User price">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold small text-uppercase">Original Price (₹) <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="orginal_Price" required placeholder="Cost price">
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold small text-uppercase">Medicine Image <span class="text-danger">*</span></label>
+                                <input type="file" name="image" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold small text-uppercase">Manufacturing Date</label>
+                                <input type="date" class="form-control" name="date">
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold small text-uppercase">Expiry Date</label>
+                                <input type="date" class="form-control" name="expiry">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-uppercase">Side Effects</label>
+                            <input type="text" class="form-control" name="side_effects" placeholder="List known side effects">
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold small text-uppercase">Description <span class="text-danger">*</span></label>
+                            <textarea name="desc" class="form-control" required rows="4" placeholder="Briefly describe the medicine uses and dosage"></textarea>
+                        </div>
+
+                        <div class="d-grid mt-5">
+                            <button type="submit" class="btn btn-style btn-primary py-3">
+                                <i class="fas fa-plus-circle me-2"></i> Add to Inventory
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .form-control {
+        padding: 12px 15px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+    }
+    .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(var(--primary-rgb), 0.1);
+    }
+    .form-label {
+        color: #555;
+        margin-bottom: 8px;
+    }
+</style>
+
+{% endblock %}

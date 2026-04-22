@@ -1,0 +1,152 @@
+{% extends 'pharmacist/common.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+    .pharma-hero {
+        background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+        padding: 100px 0 60px;
+        color: white;
+        border-bottom-left-radius: 40px;
+        border-bottom-right-radius: 40px;
+        margin-bottom: 2rem;
+    }
+    
+    .presc-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+        overflow: hidden;
+        background: white;
+        height: 100%;
+        border-top: 5px solid #10b981;
+    }
+    
+    .presc-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+
+    .status-badge {
+        padding: 5px 12px;
+        border-radius: 30px;
+        font-weight: 700;
+        font-size: 0.75rem;
+        float: right;
+    }
+    
+    .status-pending { background: #fee2e2; color: #991b1b; }
+    .status-fulfilled { background: #d1fae5; color: #065f46; }
+
+    .medicines-label {
+        background: #f1f5f9;
+        padding: 15px;
+        border-radius: 12px;
+        font-family: 'Courier New', Courier, monospace;
+        color: #1e293b;
+        font-weight: 600;
+        border-left: 3px solid #10b981;
+        white-space: pre-line;
+    }
+
+    .patient-strip {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .patient-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        background: #ecfdf5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #10b981;
+    }
+</style>
+
+<section class="pharma-hero text-center">
+    <div class="container pb-4">
+        <h2 class="display-6 fw-bold">Incoming Prescriptions</h2>
+        <p class="opacity-75">Review and fulfillment center for doctor-issued medical authorizations.</p>
+    </div>
+</section>
+
+<div class="container py-4">
+    <div class="row g-4">
+        {% for i in data %}
+        <div class="col-lg-6">
+            <div class="presc-card p-4">
+                <div class="patient-strip">
+                    <div class="patient-avatar">
+                        <i class="fas fa-file-medical fa-lg"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h5 class="fw-bold mb-0 text-dark">{{ i.uid.name }}</h5>
+                        <p class="mb-0 text-muted small"><i class="fas fa-calendar-alt me-1"></i> Issued on: {{ i.date|date:"D, d M Y | h:i A" }}</p>
+                    </div>
+                    <span class="status-badge {% if i.status == 'Pending' %}status-pending{% else %}status-fulfilled{% endif %}">
+                        <i class="fas {% if i.status == 'Pending' %}fa-clock{% else %}fa-check-circle{% endif %} me-1"></i> {{ i.status }}
+                    </span>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-sm-6">
+                        <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.65rem;">Ordering Physician</small>
+                        <span class="text-dark fw-bold">Dr. {{ i.doctor.name }}</span>
+                    </div>
+                    <div class="col-sm-6 text-sm-end">
+                        <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.65rem;">Patient Contact</small>
+                        <span class="text-dark fw-bold">{{ i.uid.phone }}</span>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <h6 class="fw-bold text-dark small mb-2"><i class="fas fa-capsules me-1 text-primary"></i> Prescribed Medications</h6>
+                    <div class="medicines-label">
+                        {{ i.medicines }}
+                    </div>
+                </div>
+
+                {% if i.instructions %}
+                <div class="mb-4">
+                    <h6 class="fw-bold text-dark small mb-2"><i class="fas fa-info-circle me-1 text-info"></i> Pharmacist Notes & Advice</h6>
+                    <p class="text-muted small border-start ps-3 mb-0">{{ i.instructions }}</p>
+                </div>
+                {% endif %}
+
+                <div class="mt-auto pt-3 border-top">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="tel:{{ i.doctor.phone }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                            <i class="fas fa-phone-alt me-1"></i> Call Doctor
+                        </a>
+                        <div class="d-flex gap-2">
+                            {% if i.status == 'Pending' %}
+                            <a href="/pharmacist_fulfill_presc?id={{i.id}}" class="btn btn-sm btn-success rounded-pill px-4 fw-bold">
+                                <i class="fas fa-check me-2"></i> Mark as Fulfilled
+                            </a>
+                            {% else %}
+                            <btn class="btn btn-sm btn-light rounded-pill px-4 disabled"><i class="fas fa-check-double me-2"></i> Fufilled</btn>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="opacity-25 mb-4">
+                <i class="fas fa-prescription-bottle-alt display-1"></i>
+            </div>
+            <h4 class="fw-bold text-dark">No New Prescriptions</h4>
+            <p class="text-muted">You haven't received any therapeutic authorizations yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

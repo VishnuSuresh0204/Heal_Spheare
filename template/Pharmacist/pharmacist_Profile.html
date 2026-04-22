@@ -1,0 +1,100 @@
+{% extends "Pharmacist/common.html" %}
+{% block content %}
+
+<!-- inner banner -->
+<section class="inner-banner py-5">
+    <div class="w3l-breadcrumb py-lg-5">
+        <div class="container pt-5 pb-sm-4 pb-2">
+            <h4 class="inner-text-title font-weight-bold pt-5">My Profile</h4>
+            <ul class="breadcrumbs-custom-path">
+                <li><a href="/pharmaHome/">Home</a></li>
+                <li class="active"><i class="fas fa-angle-right mx-2"></i>Pharmacist Profile</li>
+            </ul>
+        </div>
+    </div>
+</section>
+<!-- //inner banner -->
+
+<section class="w3l-contact-11 py-5" id="contact">
+    <div class="container py-lg-5 py-md-4 py-2">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="row contact-get-info pt-lg-4">
+                    {% for i in data %}
+                    <div class="col-md-5">
+                        <div class="contact-left-info shadow-sm rounded-lg p-4 text-center bg-white border">
+                            <div class="profile-img-container mb-4">
+                                {% if i.image %}
+                                <img src="/media/{{i.image}}" class="img-fluid rounded-circle shadow-lg border border-5 border-white" alt="{{i.name}}" style="width: 220px; height: 220px; object-fit: cover;">
+                                {% else %}
+                                <div class="bg-light rounded-circle d-flex align-items-center justify-content-center mx-auto shadow-sm" style="width: 220px; height: 220px;">
+                                    <i class="fas fa-user-tie text-secondary" style="font-size: 5rem;"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <h3 class="title-style-2 mb-2">{{ i.name }}</h3>
+                            <p class="text-primary fw-bold text-uppercase small letter-spacing-1 mb-4">Registered Pharmacist</p>
+                            
+                            <div class="d-grid mt-4">
+                                <a href="/update_pharmaProfile/" class="btn btn-style btn-primary">
+                                    <i class="fas fa-edit me-2"></i> Edit Profile
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-7 mt-md-0 mt-5">
+                        <div class="contact-right-info shadow-sm rounded-lg p-5 bg-white border">
+                            <h4 class="mb-4 fw-bold text-dark border-bottom pb-3">Professional Details</h4>
+                            
+                            <div class="detail-row mb-4">
+                                <label class="text-muted small text-uppercase fw-bold mb-1 d-block">Pharmacy Name</label>
+                                <p class="h5 text-dark"><i class="fas fa-clinic-medical text-primary me-2"></i> {{ i.pharmacy_name }}</p>
+                            </div>
+
+                            <div class="detail-row mb-4">
+                                <label class="text-muted small text-uppercase fw-bold mb-1 d-block">License Number</label>
+                                <p class="h5 text-dark"><i class="fas fa-id-card text-primary me-2"></i> {{ i.pharmacy_license_number }}</p>
+                            </div>
+
+                            <h4 class="mb-4 mt-5 fw-bold text-dark border-bottom pb-3">Contact Information</h4>
+
+                            <div class="detail-row mb-4">
+                                <label class="text-muted small text-uppercase fw-bold mb-1 d-block">Phone Number</label>
+                                <p class="h5 text-dark"><i class="fas fa-phone-alt text-primary me-2"></i> {{ i.phone }}</p>
+                            </div>
+
+                            <div class="detail-row mb-4">
+                                <label class="text-muted small text-uppercase fw-bold mb-1 d-block">Email Address</label>
+                                <p class="h5 text-dark"><i class="fas fa-envelope text-primary me-2"></i> {{ i.loginId.username }}</p>
+                            </div>
+
+                            <div class="detail-row mb-0">
+                                <label class="text-muted small text-uppercase fw-bold mb-1 d-block">Pharmacy Address</label>
+                                <p class="h5 text-dark"><i class="fas fa-map-marker-alt text-primary me-2"></i> {{ i.address }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .contact-left-info, .contact-right-info {
+        transition: transform 0.3s ease;
+    }
+    .contact-left-info:hover {
+        transform: translateY(-5px);
+    }
+    .letter-spacing-1 {
+        letter-spacing: 1px;
+    }
+    .detail-row p {
+        padding-left: 5px;
+    }
+</style>
+
+{% endblock %}
