@@ -1,0 +1,88 @@
+{% extends "user_home.html" %}
+{% load static %}
+{% block content %}
+
+<!-- inner banner -->
+<section class="inner-banner py-5">
+    <div class="w3l-breadcrumb py-lg-5">
+        <div class="container pt-5 pb-sm-4 pb-2">
+            <h4 class="inner-text-title font-weight-bold pt-5">Secure Payment</h4>
+            <ul class="breadcrumbs-custom-path">
+                <li><a href="/user_home/">Home</a></li>
+                <li><i class="fas fa-angle-right mx-2"></i>Confirmed Orders</li>
+                <li class="active"><i class="fas fa-angle-right mx-2"></i>Checkout</li>
+            </ul>
+        </div>
+    </div>
+</section>
+<!-- //inner banner -->
+
+<section class="w3l-contact-11 py-5" id="contact">
+    <div class="container py-lg-5 py-md-4 py-2">
+        <div class="title-main text-center mx-auto mb-md-5 mb-4" style="max-width:600px;">
+            <p class="mt-2 text-uppercase fw-bold text-primary">Safe & Secure Transactions</p>
+            <h3 class="title-style">Finalize Your Purchase</h3>
+        </div>
+
+        <div class="row justify-content-center mt-5">
+            <div class="col-lg-8">
+                <div class="contact-right-info shadow-sm rounded-lg p-lg-5 p-4 bg-white border">
+                    <div class="payment-summary mb-5 p-4 rounded-lg" style="background: linear-gradient(135deg, rgba(13, 110, 253, 0.05), rgba(13, 202, 240, 0.05)); border: 1px solid rgba(13, 110, 253, 0.1);">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold text-dark mb-0">Order Summary</h5>
+                            <span class="badge bg-primary px-3 py-1 rounded-pill">ID: #ORD-{{ order.id }}</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-4">
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px;">
+                                <i class="fas fa-pills fa-lg"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0 fw-bold">{{ order.mid.name }}</h6>
+                                <p class="text-muted small mb-0">Qty: {{ order.qty }} unit(s)</p>
+                            </div>
+                            <div class="ms-auto text-end">
+                                <p class="text-muted small mb-0">Total Payable</p>
+                                <h4 class="text-primary fw-bold mb-0">₹{{ order.total }}</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="POST" id="paymentForm">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-dark">Card Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="fas fa-credit-card text-muted"></i></span>
+                                <input type="text" class="form-control bg-light border-start-0 ps-0" placeholder="XXXX XXXX XXXX XXXX" maxlength="16" required pattern="\d{16}" title="Please enter a valid 16-digit card number">
+                            </div>
+                        </div>
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <label class="form-label fw-bold text-dark">Expiry Date</label>
+                                <input type="text" class="form-control bg-light" placeholder="MM/YY" maxlength="5" required pattern="\d{2}/\d{2}">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold text-dark">CVV</label>
+                                <input type="password" class="form-control bg-light" placeholder="XXX" maxlength="3" required pattern="\d{3}">
+                            </div>
+                        </div>
+                        <div class="mb-5">
+                            <label class="form-label fw-bold text-dark">Cardholder Name</label>
+                            <input type="text" class="form-control bg-light" placeholder="NAME ON CARD" required>
+                        </div>
+                        <button type="submit" class="btn btn-style btn-primary w-100 py-3 rounded-lg shadow-sm">
+                            <i class="fas fa-lock me-2"></i> Pay ₹{{ order.total }} Securely
+                        </button>
+                    </form>
+                    <div class="text-center mt-4">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/2560px-Visa_Inc._logo.svg.png" style="height: 20px; opacity: 0.5;" alt="visa" class="me-3">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/1280px-Mastercard-logo.svg.png" style="height: 20px; opacity: 0.5;" alt="mastercard" class="me-3">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/PayPal.svg/1200px-PayPal.svg.png" style="height: 20px; opacity: 0.5;" alt="paypal">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

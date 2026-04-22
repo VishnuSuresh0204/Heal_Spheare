@@ -1,0 +1,261 @@
+{% extends "user_home.html" %}
+{% load static %}
+{% block content %}
+
+<style>
+    .presc-detail-hero {
+        background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1576091160550-217359f42f8c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+        background-size: cover;
+        background-position: center;
+        padding: 120px 0 80px;
+        color: white;
+        text-align: center;
+    }
+
+    .presc-pad {
+        background: white;
+        border-radius: 0;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        border: 1px solid #eee;
+        max-width: 850px;
+        margin: -60px auto 50px;
+        position: relative;
+        overflow: hidden;
+        min-height: 1000px;
+        padding: 60px 80px;
+    }
+
+    .presc-pad::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 10px;
+        background: #764ba2;
+    }
+
+    .clinic-logo {
+        color: #764ba2;
+        font-size: 2.5rem;
+        font-weight: 900;
+        letter-spacing: -1px;
+    }
+
+    .rx-symbol {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 4rem;
+        color: #764ba2;
+        font-weight: bold;
+        line-height: 1;
+        margin-bottom: 20px;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        margin-bottom: 40px;
+        border-bottom: 2px solid #f1f5f9;
+        padding-bottom: 30px;
+    }
+
+    .med-table {
+        width: 100%;
+        margin-bottom: 40px;
+    }
+
+    .med-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .med-name {
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: #1e293b;
+    }
+
+    .med-instruction {
+        color: #64748b;
+        font-style: italic;
+    }
+
+    .signature-area {
+        margin-top: 100px;
+        text-align: right;
+    }
+
+    .sig-line {
+        width: 250px;
+        height: 1px;
+        background: #334155;
+        display: inline-block;
+        margin-bottom: 10px;
+    }
+
+    .watermark {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-45deg);
+        font-size: 8rem;
+        color: rgba(0,0,0,0.02);
+        font-weight: 900;
+        z-index: 0;
+        pointer-events: none;
+        text-transform: uppercase;
+    }
+
+    @media (max-width: 768px) {
+        .presc-pad {
+            padding: 30px 20px;
+            margin-top: -30px;
+        }
+        .info-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+    }
+
+    @media print {
+        header, footer, .presc-detail-hero, .no-print {
+            display: none !important;
+        }
+        .presc-pad {
+            margin: 0;
+            box-shadow: none;
+            border: none;
+            width: 100%;
+            max-width: 100%;
+        }
+        body { background: white; }
+    }
+</style>
+
+<section class="presc-detail-hero">
+    <div class="container pb-4">
+        <h2 class="display-6 fw-bold">Prescription Details</h2>
+        <div class="no-print mt-3">
+            <a href="/user_view_prescriptions/" class="btn btn-link text-white text-decoration-none">
+                <i class="fas fa-arrow-left me-2"></i> Back to History
+            </a>
+        </div>
+    </div>
+</section>
+
+<div class="container container-fluid">
+    <div class="presc-pad" id="printableArea">
+        <div class="watermark">E-diagnostics</div>
+        
+        <!-- Header Section -->
+        <div class="row align-items-center mb-5 position-relative z-index-1">
+            <div class="col-md-7">
+                <!-- <h1 class="clinic-logo mb-0"> <i class="fas fa-microscope text-primary"></i></h1> -->
+                <p class="text-muted mb-0">Healthcare Solutions & Diagnostic Center</p>
+                <p class="text-muted small">Reg No: EDIAG-2024-XP4 | Tel: +1(21) 112 7368</p>
+            </div>
+            <div class="col-md-5 text-md-end text-muted small mt-3 mt-md-0">
+                <p class="mb-0"><strong>Transaction ID:</strong> #T7{{ i.id }}88{{ i.uid.id }}</p>
+                <p class="mb-0"><strong>Issue Date:</strong> {{ i.date|date:"F d, Y" }}</p>
+                <p class="mb-0"><strong>Issued At:</strong> {{ i.date|date:"h:i A" }}</p>
+            </div>
+        </div>
+
+        <!-- Info Grid -->
+        <div class="info-grid position-relative z-index-1">
+            <div class="patient-column">
+                <h6 class="text-uppercase fw-800 extra-small text-primary mb-3">Patient Information</h6>
+                <h4 class="fw-bold mb-1 text-dark">{{ i.uid.first_name }} {{ i.uid.last_name }}</h4>
+                <p class="mb-0 text-muted">Gender: {{ i.uid.gender|default:"Not specified" }}</p>
+                <p class="mb-0 text-muted">Contact: {{ i.uid.contact }}</p>
+            </div>
+            <div class="doctor-column text-md-end">
+                <h6 class="text-uppercase fw-800 extra-small text-primary mb-3">Attending Physician</h6>
+                <h4 class="fw-bold mb-1 text-dark">Dr. {{ i.doctor.name }}</h4>
+                <p class="mb-0 text-muted">{{ i.doctor.specialization }}</p>
+                <p class="mb-0 text-muted">{{ i.doctor.phone }}</p>
+            </div>
+        </div>
+
+        <!-- RX Body -->
+        <!-- <div class="rx-symbol position-relative z-index-1">R<sub>x</sub></div> -->
+        
+        <div class="prescription-content position-relative z-index-1 mt-4">
+            
+            <div class="med-table">
+                <div class="med-row">
+                    <div class="med-info">
+                        <div class="med-name">{{ i.medicines|linebreaksbr }}</div>
+                    </div>
+                </div>
+            </div>
+
+            {% if i.instructions %}
+            <div class="mt-5 p-4 bg-light rounded-4">
+                <h6 class="fw-bold text-dark mb-2"><i class="fas fa-info-circle text-primary me-2"></i> Clinical Instructions</h6>
+                <p class="mb-0 text-muted fw-bold italic">{{ i.instructions }}</p>
+            </div>
+            {% endif %}
+
+            <div class="row mt-5">
+                <div class="col-md-6">
+                    <div class="text-danger p-3 rounded-4" style="max-width: 300px;">
+                        <h6 class="fw-bold mb-1 small ">Fulfillment Center</h6>
+                        <p class="mb-0 fw-bold">{{ i.pharmacist.name }}</p>
+                        <p class="mb-0 small opacity-75">{{ i.pharmacist.address }}</p>
+                        <div class="mt-2 text-end">
+                             <!-- <a href="/view_medicine/" class="btn btn-sm btn-light py-1 px-3 fw-bold rounded-pill text-primary no-print">Buy Now</a> -->
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="signature-area">
+                        <!-- <img src="/static/assets/images/signature.png" style="width: 150px; opacity: 0.8;" class="mb-n3"> -->
+                          <h6 style="font-family: Vladimir Script;font-size: 30px;">{{ i.doctor.name }}</h6>
+                        <div class="d-block">
+                            <span class="sig-line"></span>
+                            <h6 class="fw-bold mb-0">Dr. {{ i.doctor.name }}</h6>
+                            <small class="text-muted">Certified Medical Practitioner</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Footer -->
+        <div class="mt-5 pt-5 border-top position-relative z-index-1">
+            <div class="row align-items-center">
+                <div class="col-8">
+                    <p class="text-muted extra-small mb-0">This is a digitally authorized prescription and does not require a physical signature unless mandated by local law. Verification code: {{ i.id }}99{{ i.uid.id }}X</p>
+                </div>
+                <div class="col-4 text-end">
+                    <i class="fas fa-qrcode fa-4x opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="container text-center mb-5 no-print">
+        <button onclick="window.print()" class="btn btn-primary btn-lg rounded-pill px-5 shadow-lg fw-bold mx-2">
+            <i class="fas fa-print me-2"></i> Print Medical Record
+        </button>
+        <button class="btn btn-outline-success btn-lg rounded-pill px-5 shadow-sm fw-bold mx-2">
+            <i class="fas fa-download me-2"></i> Download PDF
+        </button>
+    </div>
+</div>
+
+<div class="py-5"></div>
+
+<style>
+    .fw-800 { font-weight: 800; }
+    .extra-small { font-size: 0.7rem; letter-spacing: 1px; }
+    .italic { font-style: italic; }
+    .z-index-1 { position: relative; z-index: 1; }
+</style>
+
+{% endblock %}

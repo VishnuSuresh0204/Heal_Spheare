@@ -1,0 +1,121 @@
+{% extends "user_home.html" %}
+{% load static %}
+{% block content %}
+
+<style>
+    @media print {
+        .navbar, .footer, .btn-print, .inner-banner {
+            display: none !important;
+        }
+        .main-content {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        .invoice-card {
+            box-shadow: none !important;
+            border: none !important;
+        }
+    }
+</style>
+
+<section class="inner-banner py-5">
+    <div class="w3l-breadcrumb py-lg-5">
+        <div class="container pt-5 pb-sm-4 pb-2 text-center">
+            <h4 class="inner-text-title font-weight-bold pt-5 text-white">Invoice Details</h4>
+        </div>
+    </div>
+</section>
+
+<section class="w3l-contact-11 py-5">
+    <div class="container py-lg-5 py-md-4 py-2">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card invoice-card shadow-lg border-0 rounded-lg overflow-hidden">
+                    <!-- Invoice Header -->
+                    <div class="bg-primary p-4 text-white d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-0 fw-bold">INVOICE</h2>
+                            <p class="mb-0 opacity-75">#ORD-{{ order.id }}</p>
+                        </div>
+                        <div class="text-end">
+                            <h5 class="mb-0 fw-bold">Ediagnostics Lab</h5>
+                            <p class="mb-0 small opacity-75">Verified Medical Supplier</p>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-5">
+                        <div class="row mb-5">
+                            <div class="col-sm-6">
+                                <h6 class="text-muted text-uppercase small fw-bold mb-3">Billed To</h6>
+                                <h5 class="fw-bold mb-1">{{ order.uid.first_name }} {{ order.uid.last_name }}</h5>
+                                <p class="text-muted mb-0">{{ order.uid.email }}</p>
+                                <p class="text-muted">{{ order.uid.phone }}</p>
+                            </div>
+                            <div class="col-sm-6 text-sm-end">
+                                <h6 class="text-muted text-uppercase small fw-bold mb-3">Order Date</h6>
+                                <h5 class="fw-bold">{{ order.date|date:"F d, Y" }}</h5>
+                                <span class="badge bg-success p-2">PAYMENT STATUS: PAID</span>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive mb-5">
+                            <table class="table table-borderless border-bottom">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th class="py-3 px-4">Description</th>
+                                        <th class="py-3 px-4 text-center">Rate</th>
+                                        <th class="py-3 px-4 text-center">Qty</th>
+                                        <th class="py-3 px-4 text-end">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="py-4 px-4">
+                                            <h6 class="fw-bold mb-0">{{ order.mid.name }}</h6>
+                                            <small class="text-muted">Prescription Medicine</small>
+                                        </td>
+                                        <td class="py-4 px-4 text-center">₹{{ order.mid.price }}</td>
+                                        <td class="py-4 px-4 text-center">{{ order.qty }}</td>
+                                        <td class="py-4 px-4 text-end fw-bold">₹{{ order.total }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="row justify-content-end">
+                            <div class="col-sm-5">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted">Subtotal:</span>
+                                    <span>₹{{ order.total }}</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted">Tax (0%):</span>
+                                    <span>₹0.00</span>
+                                </div>
+                                <hr>
+                                <div class="d-flex justify-content-between">
+                                    <h5 class="fw-bold text-dark">Grand Total:</h5>
+                                    <h5 class="fw-bold text-primary">₹{{ order.total }}</h5>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer -->
+                        <div class="mt-5 pt-5 border-top text-center text-muted small">
+                            <p class="mb-0">This is a computer-generated invoice and requires no signature.</p>
+                            <p>Thank you for choosing Ediagnostics Lab for your medical needs!</p>
+                        </div>
+
+                        <div class="text-center mt-5 no-print">
+                            <button onclick="window.print()" class="btn btn-success btn-lg px-5 rounded-pill shadow-sm">
+                                <i class="fas fa-print me-2"></i> Print Invoice
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

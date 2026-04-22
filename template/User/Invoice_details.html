@@ -1,0 +1,182 @@
+{% extends "user_home.html" %}
+{% load static %}
+{% block content %}
+
+<style>
+    .invoice-hero {
+        background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1579684385127-1ef15d508118?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+        background-size: cover;
+        background-position: center;
+        padding: 100px 0 60px;
+        color: white;
+        border-bottom-left-radius: 40px;
+        border-bottom-right-radius: 40px;
+    }
+    
+    .invoice-card {
+        border: none;
+        transition: transform 0.3s ease;
+        background: white;
+        border-radius: 20px;
+    }
+    
+    .invoice-card:hover {
+        transform: scale(1.02);
+    }
+    
+    .invoice-id-badge {
+        background: rgba(0, 114, 255, 0.1);
+        color: #0072ff;
+        font-weight: 700;
+        padding: 5px 15px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+    }
+    
+    .invoice-table thead th {
+        background: #f8fafc;
+        color: #475569;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 700;
+        border: none;
+    }
+    
+    .invoice-table tbody td {
+        border-bottom: 1px solid #f1f5f9;
+        padding: 1.5rem 1rem;
+    }
+
+    .btn-view-invoice {
+        background: #0072ff;
+        color: white;
+        font-weight: 600;
+        border-radius: 12px;
+        padding: 8px 18px;
+        transition: all 0.2s;
+        border: none;
+    }
+    
+    .btn-view-invoice:hover {
+        background: #0056b3;
+        color: white;
+        box-shadow: 0 4px 12px rgba(0, 114, 255, 0.3);
+    }
+    
+    .status-paid {
+        color: #10b981;
+        background: rgba(16, 185, 129, 0.1);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+</style>
+
+<!-- Hero Banner -->
+<section class="invoice-hero text-center mb-5" id="invoiceHero">
+    <div class="container pb-4">
+        <h2 class="display-5 fw-bold mb-2">My Invoices</h2>
+        <p class="lead opacity-75">Your complete medical billing history. Download or print your verified medicine invoices at any time.</p>
+    </div>
+</section>
+
+<section class="py-5 bg-dashboard" id="invoiceMainContent">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                
+                <!-- Stats Summary -->
+                <div class="row mb-5 g-4 text-center">
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm p-3 rounded-4 bg-white">
+                            <h6 class="text-muted small fw-bold text-uppercase mb-2">Total Invoices</h6>
+                            <h3 class="fw-bold mb-0 text-primary">{{ invoice.count }}</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm p-3 rounded-4 bg-white">
+                            <h6 class="text-muted small fw-bold text-uppercase mb-2">Billing Currency</h6>
+                            <h3 class="fw-bold mb-0 text-dark">INR (₹)</h3>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-0 shadow-sm p-3 rounded-4 bg-white">
+                            <h6 class="text-muted small fw-bold text-uppercase mb-2">Payment Mode</h6>
+                            <h3 class="fw-bold mb-0 text-success">Online</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Invoice Listing Card -->
+                <div class="card border-0 shadow rounded-4 overflow-hidden bg-white px-2">
+                    <div class="card-header bg-white border-0 py-4 px-4 d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0 text-dark">Verified Ledger</h5>
+                        <div class="text-muted small"><i class="fas fa-shield-alt me-1 text-primary"></i>SSL Secured Billing</div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table mb-0 invoice-table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th class="ps-4 py-3">Referance</th>
+                                        <th class="py-3">Medicine Details</th>
+                                        <th class="py-3 text-center">Total Amount</th>
+                                        <th class="py-3 text-center">Payment Status</th>
+                                        <th class="pe-4 py-3 text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for inv in invoice %}
+                                    <tr id="inv-row-{{ inv.id }}">
+                                        <td class="ps-4">
+                                            <span class="invoice-id-badge">#ORD-{{ inv.id }}</span>
+                                            <p class="text-muted small mb-0 mt-1">{{ inv.date|date:"M d, Y" }}</p>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="bg-primary-soft p-2 rounded text-primary"><i class="fas fa-receipt"></i></div>
+                                                <h6 class="fw-bold mb-0 small text-dark">{{ inv.mid.name }}</h6>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <h6 class="fw-bold mb-0 text-dark">₹{{ inv.total }}</h6>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="status-paid"><i class="fas fa-check-double me-1"></i>PAID</span>
+                                        </td>
+                                        <td class="pe-4 text-end">
+                                            <a href="{% url 'invoice_detail' inv.id %}" class="btn-view-invoice">
+                                                <i class="fas fa-expand me-1"></i>Details
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="py-5 text-center">
+                                            <div class="py-3">
+                                                <i class="fas fa-file-invoice text-muted opacity-25 mb-3" style="font-size: 3rem;"></i>
+                                                <h5 class="text-muted fw-bold">No Invoices Currently Available</h5>
+                                                <p class="text-muted mb-0 small">Invoices appear here once you've completed a purchase payment.</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-soft-primary mt-5 rounded-4 d-flex align-items-center gap-3 border-0 py-3 px-4" style="background: rgba(0, 114, 255, 0.05);">
+                    <i class="fas fa-info-circle text-primary fs-4"></i>
+                    <p class="mb-0 text-muted small">All invoices are digitally signed and suitable for medical reimbursement claims. Contact support if you find any price discrepancy.</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

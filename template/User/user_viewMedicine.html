@@ -1,0 +1,228 @@
+{% extends "user_home.html" %}
+{% block content %}
+
+<!-- inner banner -->
+<section class="inner-banner py-5">
+    <div class="w3l-breadcrumb py-lg-5">
+        <div class="container pt-5 pb-sm-4 pb-2">
+            <h4 class="inner-text-title font-weight-bold pt-5">Pharmacy</h4>
+            <ul class="breadcrumbs-custom-path">
+                <li><a href="/user_home/">Home</a></li>
+                <li class="active"><i class="fas fa-angle-right mx-2"></i>Buy Medicine</li>
+            </ul>
+        </div>
+    </div>
+</section>
+<!-- //inner banner -->
+
+<style>
+    .med-section { background: #f4f7f9; padding: 3rem 0 4rem; }
+
+    .med-card {
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 4px 24px rgba(17,153,142,0.09);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .med-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 36px rgba(17,153,142,0.18);
+    }
+    .med-img-wrap {
+        position: relative;
+        height: 200px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #e8fff8, #f0fff4);
+    }
+    .med-img-wrap img {
+        width: 100%; height: 100%; object-fit: cover;
+        transition: transform 0.35s;
+    }
+    .med-card:hover .med-img-wrap img { transform: scale(1.06); }
+    .med-img-placeholder {
+        width:100%; height:100%;
+        display:flex; align-items:center; justify-content:center;
+        font-size: 4rem; color: #11998e; opacity: 0.4;
+    }
+    .med-badge {
+        position: absolute;
+        top: 12px; right: 12px;
+        background: linear-gradient(135deg, #11998e, #38ef7d);
+        color: #fff;
+        font-size: 0.72rem;
+        font-weight: 800;
+        padding: 4px 10px;
+        border-radius: 20px;
+        letter-spacing: 0.5px;
+    }
+    .med-body {
+        padding: 1.2rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    .med-name {
+        font-weight: 800;
+        font-size: 1rem;
+        color: #2c3e50;
+        margin-bottom: 0.6rem;
+        line-height: 1.3;
+    }
+    .med-meta {
+        font-size: 0.82rem;
+        color: #666;
+        margin-bottom: 0.25rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .med-meta i { width: 14px; opacity: 0.7; }
+    .med-price-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0.8rem 0;
+    }
+    .med-price {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #11998e;
+    }
+    .med-original {
+        font-size: 0.82rem;
+        color: #aaa;
+        text-decoration: line-through;
+    }
+    .med-expiry { color: #dc3545; font-size: 0.8rem; font-weight: 600; }
+    .btn-med-detail {
+        display: block;
+        text-align: center;
+        background: linear-gradient(135deg, #11998e, #38ef7d);
+        color: #fff;
+        border: none;
+        border-radius: 25px;
+        padding: 9px 0;
+        font-weight: 700;
+        font-size: 0.9rem;
+        text-decoration: none;
+        transition: all 0.22s;
+        margin-top: auto;
+        box-shadow: 0 3px 12px rgba(17,153,142,0.25);
+    }
+    .btn-med-detail:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(17,153,142,0.35);
+        color: #fff;
+        text-decoration: none;
+    }
+    .btn-med-cart {
+        display: block;
+        text-align: center;
+        background: #2c3e50;
+        color: #fff;
+        border: none;
+        border-radius: 25px;
+        padding: 9px 0;
+        font-weight: 700;
+        font-size: 0.9rem;
+        text-decoration: none;
+        transition: all 0.22s;
+    }
+    .btn-med-cart:hover {
+        background: #11998e;
+        color: #fff;
+        text-decoration: none;
+        transform: translateY(-2px);
+    }
+    .med-actions { margin-top: 1.2rem; }
+    .section-head { text-align: center; margin-bottom: 2.5rem; }
+    .section-head h2 {
+        font-weight: 800;
+        font-size: 2rem;
+        color: #2c3e50;
+        margin-bottom: 0.4rem;
+    }
+    .section-head p { color: #777; font-size: 1rem; }
+    .section-head .green-bar {
+        width: 50px; height: 4px;
+        background: linear-gradient(90deg, #11998e, #38ef7d);
+        border-radius: 2px;
+        margin: 0.6rem auto 0;
+    }
+    .empty-state {
+        text-align: center;
+        padding: 5rem 0;
+        color: #aaa;
+    }
+    .empty-state i { font-size: 4rem; margin-bottom: 1rem; opacity: 0.25; }
+    .empty-state p { font-size: 1rem; font-weight: 600; }
+</style>
+
+<section class="med-section">
+    <div class="container">
+        <div class="section-head">
+            <h2><i class="fas fa-pills me-2" style="color:#11998e;"></i>Available Medicines</h2>
+            <p>Browse and order medicines from our trusted pharmacists</p>
+            <div class="green-bar"></div>
+        </div>
+
+        {% if data %}
+        <div class="row g-4">
+            {% for i in data %}
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <div class="med-card">
+                    <div class="med-img-wrap">
+                        {% if i.image %}
+                            <img src="/media/{{ i.image }}" alt="{{ i.name }}">
+                        {% else %}
+                            <div class="med-img-placeholder">
+                                <i class="fas fa-pills"></i>
+                            </div>
+                        {% endif %}
+                        <span class="med-badge">In Stock</span>
+                    </div>
+                    <div class="med-body">
+                        <div class="med-name">{{ i.name }}</div>
+
+                        <div class="med-price-row">
+                            <span class="med-price">₹{{ i.price }}</span>
+                            <span class="med-original">₹{{ i.orginal_Price }}</span>
+                        </div>
+
+                        <div class="med-meta">
+                            <i class="fas fa-boxes"></i> Qty: {{ i.qty }}
+                        </div>
+                        <div class="med-meta">
+                            <i class="fas fa-calendar-plus"></i> Added: {{ i.date }}
+                        </div>
+                        <div class="med-meta med-expiry">
+                            <i class="fas fa-calendar-times"></i> Expires: {{ i.expiry }}
+                        </div>
+
+                        <div class="med-actions d-grid gap-2 mt-auto">
+                            <a href="/add_to_cart/?id={{ i.id }}" class="btn-med-cart">
+                                <i class="fas fa-shopping-cart me-2"></i>Add to Cart
+                            </a>
+                            <a href="/view_medicineDetails/?id={{ i.id }}" class="btn-med-detail">
+                                <i class="fas fa-eye me-1"></i> View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-pills d-block"></i>
+            <p>No medicines available at the moment.<br>Please check back later.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}

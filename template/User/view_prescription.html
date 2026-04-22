@@ -1,0 +1,156 @@
+{% extends "user_home.html" %}
+{% load static %}
+{% block content %}
+
+<style>
+    .presc-list-hero {
+        background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        padding: 120px 0 80px;
+        color: white;
+        text-align: center;
+        border-bottom-left-radius: 50px;
+        border-bottom-right-radius: 50px;
+    }
+    
+    .presc-card-wrapper {
+        margin-top: -40px;
+    }
+    
+    .presc-ticket {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+        border: none;
+        transition: all 0.3s ease;
+        overflow: hidden;
+        margin-bottom: 25px;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .presc-ticket:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 45px rgba(0,0,0,0.12);
+    }
+    
+    .ticket-left {
+        background: #f8fafc;
+        padding: 30px;
+        border-right: 1px dashed #e2e8f0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-width: 180px;
+    }
+    
+    .ticket-body {
+        padding: 30px;
+        flex-grow: 1;
+    }
+    
+    .doctor-circle {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: white;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #764ba2;
+        margin-bottom: 15px;
+        border: 2px solid #764ba2;
+    }
+    
+    @media (min-width: 768px) {
+        .presc-ticket {
+            flex-direction: row;
+        }
+    }
+
+    .badge-fulfilled { background: #dcfce7; color: #15803d; }
+    .badge-pending { background: #fee2e2; color: #b91c1c; }
+    
+    .divider-line {
+        height: 1px;
+        background: #f1f5f9;
+        margin: 15px 0;
+    }
+</style>
+
+<section class="presc-list-hero">
+    <div class="container pb-4">
+        <span class="badge rounded-pill bg-white bg-opacity-20 px-3 py-2 mb-3">Medical History</span>
+        <h2 class="display-5 fw-bold mb-2">My Digital Prescriptions</h2>
+        <p class="opacity-75">Your complete history of medical authorizations and professional advice.</p>
+    </div>
+</section>
+
+<div class="container presc-card-wrapper pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            {% for i in data %}
+            <div class="presc-ticket">
+                <!-- Left Section: Doctor Identity -->
+                <div class="ticket-left text-center">
+                    <div class="doctor-circle">
+                        <i class="fas fa-user-md fa-2x"></i>
+                    </div>
+                    <h6 class="fw-bold text-dark mb-0">Dr. {{ i.doctor.name }}</h6>
+                    <small class="text-muted">{{ i.doctor.specialization }}</small>
+                </div>
+                
+                <!-- Body Section: Metadata & Preview -->
+                <div class="ticket-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <span class="text-muted small text-uppercase fw-bold d-block mb-1">Authorization Date</span>
+                            <h5 class="fw-bold text-dark mb-0"><i class="far fa-calendar-check me-2 text-primary"></i> {{ i.date|date:"F d, Y" }}</h5>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge rounded-pill px-3 py-2 {% if i.status == 'Fulfilled' %}badge-fulfilled{% else %}badge-pending{% endif %}">
+                                <i class="fas {% if i.status == 'Fulfilled' %}fa-check-double{% else %}fa-clock{% endif %} me-1"></i> {{ i.status }}
+                            </span>
+                            <small class="text-muted d-block mt-1">{{ i.date|date:"h:i A" }}</small>
+                        </div>
+                    </div>
+                    
+                    <div class="divider-line"></div>
+                    
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <div class="d-flex gap-3 mt-2">
+                                <div class="p-2 px-3 bg-light rounded-pill small">
+                                    <i class="fas fa-capsules text-primary me-2"></i> {{ i.medicines|truncatechars:40 }}
+                                </div>
+                                <div class="p-2 px-3 bg-light rounded-pill small">
+                                    <i class="fas fa-clinic-medical text-success me-2"></i> {{ i.pharmacist.name }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                            <a href="{% url 'view_prescription_detail' i.id %}" class="btn btn-primary rounded-pill px-4 shadow-sm fw-bold">
+                                View Full Details <i class="fas fa-arrow-right ms-2"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-5 bg-white rounded-4 shadow-sm mt-4">
+                <div class="mb-4 opacity-25">
+                    <i class="fas fa-file-invoice-dollar display-1"></i>
+                </div>
+                <h4 class="fw-bold text-dark">No Prescriptions Yet</h4>
+                <p class="text-muted">Once your doctor issues a prescription, it will appear here instantly.</p>
+                <a href="/user_view_doctors/" class="btn btn-primary rounded-pill px-5 mt-3">Book a Consultation</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="py-5"></div>
+
+{% endblock %}
