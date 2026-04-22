@@ -7,9 +7,22 @@
     <div class="premium-card animate-up">
         
         <h3 class="premium-title text-center">Update Your Profile</h3>
-        <p class="premium-subtitle text-center">
+        <p class="premium-subtitle text-center text-muted mb-4">
             Manage your personal information and health status.
         </p>
+
+        <div class="text-center mb-4">
+            <div class="profile-image-section position-relative d-inline-block">
+                {% if data.image %}
+                    <img src="{{ data.image.url }}" alt="Profile" class="update-profile-preview shadow-lg">
+                {% else %}
+                    <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Default" class="update-profile-preview shadow-lg">
+                {% endif %}
+                <div class="image-upload-badge">
+                    <i class="fas fa-camera"></i>
+                </div>
+            </div>
+        </div>
 
         <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
@@ -54,24 +67,19 @@
                         rows="3" required>{{ data.health }}</textarea>
                 </div>
 
-                <div class="col-md-12 premium-input-group text-center">
+                <div class="col-md-12 premium-input-group">
+                    <label class="premium-label">Gender</label>
+                    <select name="gender" class="premium-input" required>
+                        <option value="Male" {% if data.gender == "Male" %}selected{% endif %}>Male</option>
+                        <option value="Female" {% if data.gender == "Female" %}selected{% endif %}>Female</option>
+                        <option value="Other" {% if data.gender == "Other" %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
 
-                    <label class="premium-label d-block mb-2">
-                        Current Profile Image
-                    </label>
-
-                    {% if data.image %}
-                        <img src="/media/{{ data.image }}"
-                            alt="Profile Image"
-                            class="profile-preview">
-                    {% else %}
-                        <p class="text-muted">No image uploaded</p>
-                    {% endif %}
-
-                    <input type="file"
-                        name="image"
-                        accept="image/*"
-                        class="premium-input mt-2">
+                <div class="col-md-12 premium-input-group">
+                    <label class="premium-label">Replace Profile Picture (Optional)</label>
+                    <input type="file" name="image" accept="image/*" class="premium-input">
+                    <small class="text-muted d-block mt-1">Leave empty to keep your current picture.</small>
                 </div>
 
             </div>
@@ -90,14 +98,33 @@
 
 <style>
 
-.profile-preview{
-    width:120px;
-    height:120px;
-    border-radius:50%;
+.update-profile-preview {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
     object-fit:cover;
-    border:3px solid #fff;
-    box-shadow:0 4px 10px rgba(0,0,0,0.15);
-    margin-bottom:15px;
+    border: 5px solid #fff;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+
+.profile-image-section:hover .update-profile-preview {
+    transform: scale(1.05);
+}
+
+.image-upload-badge {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    background: #764ba2;
+    color: white;
+    width: 35px;
+    height: 35px;
+    line-height: 35px;
+    border-radius: 50%;
+    font-size: 0.9rem;
+    border: 3px solid #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
 }
 
 </style>

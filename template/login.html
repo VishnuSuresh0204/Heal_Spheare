@@ -36,8 +36,43 @@
                     <button type="submit" class="premium-button">Login</button>
                 </div>
             </form>
+
+            <hr style="margin: 1.5rem 0; opacity: 0.15;">
+            <p class="text-center" style="font-size:0.9rem; color:#666; margin-bottom: 1rem;"><strong>New here? Register as:</strong></p>
+            <div class="d-flex flex-wrap gap-2 justify-content-center">
+                <a href="/client_reg/" class="reg-pill user-pill">
+                    <i class="fas fa-user me-1"></i> Patient
+                </a>
+                <a href="/doctor_register/" class="reg-pill doctor-pill">
+                    <i class="fas fa-user-md me-1"></i> Doctor
+                </a>
+                <a href="/pharmacist_register/" class="reg-pill pharma-pill">
+                    <i class="fas fa-pills me-1"></i> Pharmacist
+                </a>
+                <!-- <a href="/lab_reg/" class="reg-pill lab-pill">
+                    <i class="fas fa-flask me-1"></i> Lab
+                </a> -->
+            </div>
         </div>
     </section>
+    <style>
+        .reg-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s;
+            margin-bottom: 6px;
+        }
+        .reg-pill:hover { transform: translateY(-2px); opacity: 0.9; text-decoration: none; }
+        .user-pill   { background: linear-gradient(135deg,#667eea,#764ba2); color: #fff; }
+        .doctor-pill { background: linear-gradient(135deg,#0072ff,#00c6ff); color: #fff; }
+        .pharma-pill { background: linear-gradient(135deg,#11998e,#38ef7d); color: #fff; }
+        .lab-pill    { background: linear-gradient(135deg,#f7971e,#ffd200); color: #333; }
+    </style>
     <!-- //login -->
     <!-- contact map -->
     <!-- <section class="w3l-contacts-1">

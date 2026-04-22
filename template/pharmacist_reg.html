@@ -1,0 +1,214 @@
+{% extends "index.html" %}
+{% block content %}
+
+<!-- inner banner -->
+<section class="inner-banner py-5">
+    <div class="w3l-breadcrumb py-lg-5">
+        <div class="container pt-5 pb-sm-4 pb-2">
+            <h4 class="inner-text-title font-weight-bold pt-5">Join Us</h4>
+            <ul class="breadcrumbs-custom-path">
+                <li><a href="/">Home</a></li>
+                <li class="active"><i class="fas fa-angle-right mx-2"></i>Pharmacist Registration</li>
+            </ul>
+        </div>
+    </div>
+</section>
+<!-- //inner banner -->
+
+<style>
+    .ph-form-card {
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: 0 8px 40px rgba(17, 153, 142, 0.12);
+        padding: 2.5rem 2rem;
+        margin: 2rem auto 3rem;
+        max-width: 780px;
+    }
+    .section-divider-ph {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 1.5rem 0 1rem;
+    }
+    .section-divider-ph span {
+        font-weight: 800;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: #11998e;
+        white-space: nowrap;
+    }
+    .section-divider-ph::before, .section-divider-ph::after {
+        content: '';
+        flex: 1;
+        height: 2px;
+        background: linear-gradient(90deg, #11998e22, #38ef7d44);
+        border-radius: 2px;
+    }
+    .ph-label {
+        font-weight: 700;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #555;
+        margin-bottom: 5px;
+    }
+    .ph-input {
+        border: 2px solid #e8edf5;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 0.95rem;
+        width: 100%;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        background: #f8fff9;
+        color: #2c3e50;
+        outline: none;
+    }
+    .ph-input:focus {
+        border-color: #11998e;
+        box-shadow: 0 0 0 3px rgba(17,153,142,0.1);
+        background: #fff;
+    }
+    .ph-input-group { margin-bottom: 1.1rem; }
+
+    .ph-submit-btn {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: #fff;
+        border: none;
+        border-radius: 30px;
+        padding: 12px 40px;
+        font-size: 1rem;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        transition: all 0.25s;
+        box-shadow: 0 4px 16px rgba(17,153,142,0.3);
+        display: block;
+        width: 100%;
+        margin-top: 1rem;
+    }
+    .ph-submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(17,153,142,0.35);
+        color: #fff;
+    }
+    .login-link-ph {
+        text-align: center;
+        margin-top: 1.2rem;
+        font-size: 0.9rem;
+        color: #666;
+    }
+    .login-link-ph a {
+        color: #11998e;
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .login-link-ph a:hover { text-decoration: underline; }
+
+    .notice-box-ph {
+        background: linear-gradient(135deg, #e8fff8, #f0fff4);
+        border-left: 4px solid #11998e;
+        border-radius: 10px;
+        padding: 12px 16px;
+        margin-bottom: 1.5rem;
+        font-size: 0.88rem;
+        color: #11998e;
+        font-weight: 600;
+    }
+    .notice-box-ph i { margin-right: 6px; }
+
+    .ph-file-label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 2px dashed #11998e55;
+        border-radius: 10px;
+        padding: 14px;
+        background: #f0fff8;
+        cursor: pointer;
+        transition: background 0.2s;
+        font-size: 0.9rem;
+        color: #11998e;
+        font-weight: 600;
+    }
+    .ph-file-label:hover { background: #d8fff0; }
+    #phImageInput { display: none; }
+</style>
+
+<!-- Pharmacist Registration Form -->
+<section style="background: #f4f7f9; padding-bottom: 3rem;">
+    <div class="container">
+        <div class="ph-form-card">
+
+            <div class="notice-box-ph">
+                <i class="fas fa-info-circle"></i>
+                Your registration will be reviewed by the Admin. You'll be able to login once approved.
+            </div>
+
+            <form method="POST" enctype="multipart/form-data" id="pharmaRegForm">
+                {% csrf_token %}
+
+                <!-- Personal Information -->
+                <div class="section-divider-ph"><span><i class="fas fa-user me-1"></i>Personal Information</span></div>
+                <div class="row">
+                    <div class="col-md-6 ph-input-group">
+                        <label class="ph-label">Full Name <span class="text-danger">*</span></label>
+                        <input type="text" name="name" class="ph-input" placeholder="John Smith" required>
+                    </div>
+                    <div class="col-md-6 ph-input-group">
+                        <label class="ph-label">Email Address <span class="text-danger">*</span></label>
+                        <input type="email" name="email" class="ph-input" placeholder="pharmacist@example.com" required>
+                    </div>
+                    <div class="col-md-6 ph-input-group">
+                        <label class="ph-label">Phone Number <span class="text-danger">*</span></label>
+                        <input type="tel" name="phone" class="ph-input" placeholder="+91 98765 43210" required>
+                    </div>
+                    <div class="col-md-6 ph-input-group">
+                        <label class="ph-label">Password <span class="text-danger">*</span></label>
+                        <input type="password" name="password" class="ph-input" placeholder="Create a strong password" required minlength="6">
+                    </div>
+                    <div class="col-md-12 ph-input-group">
+                        <label class="ph-label">Address <span class="text-danger">*</span></label>
+                        <textarea name="address" class="ph-input" rows="2" placeholder="Enter your pharmacy address" required></textarea>
+                    </div>
+                </div>
+
+                <!-- Pharmacy Information -->
+                <div class="section-divider-ph"><span><i class="fas fa-pills me-1"></i>Pharmacy Information</span></div>
+                <div class="row">
+                    <div class="col-md-6 ph-input-group">
+                        <label class="ph-label">Pharmacy Name <span class="text-danger">*</span></label>
+                        <input type="text" name="pharmacy_name" class="ph-input" placeholder="e.g. LifeCare Pharmacy" required>
+                    </div>
+                    <div class="col-md-6 ph-input-group">
+                        <label class="ph-label">Pharmacy License Number <span class="text-danger">*</span></label>
+                        <input type="text" name="pharmacy_license_number" class="ph-input" placeholder="e.g. PH-2024-XXXXX" required>
+                    </div>
+                </div>
+
+                <!-- Profile Photo -->
+                <div class="section-divider-ph"><span><i class="fas fa-camera me-1"></i>Profile Photo</span></div>
+                <div class="ph-input-group">
+                    <label class="ph-file-label" for="phImageInput">
+                        <i class="fas fa-cloud-upload-alt fa-lg"></i>
+                        <span id="phFileLabel">Click to upload your photo</span>
+                    </label>
+                    <input type="file" name="image" id="phImageInput" accept="image/*"
+                           onchange="document.getElementById('phFileLabel').textContent = this.files[0]?.name || 'Click to upload your photo'">
+                </div>
+
+                <button type="submit" class="ph-submit-btn">
+                    <i class="fas fa-pills me-2"></i>Register as Pharmacist
+                </button>
+            </form>
+
+            <div class="login-link-ph">
+                Already registered? <a href="/login/">Login here</a>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- //Pharmacist Registration -->
+
+{% endblock %}

@@ -4,13 +4,20 @@
 <section class="premium-form-container" style="padding-top: 120px; padding-bottom: 60px;">
     <div class="premium-card animate-up" style="max-width: 600px;">
         <div class="text-center mb-4">
-            <div class="profile-image-wrapper mb-3">
-                {% if data.image %}
-                    <img src="{{ data.image.url }}" alt="Profile Image" class="img-fluid rounded-circle shadow-lg" style="width: 150px; height: 150px; object-fit: cover; border: 4px solid #fff;">
-                {% else %}
-                    <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Default Profile" class="img-fluid rounded-circle shadow-lg" style="width: 150px; height: 150px; object-fit: cover; border: 4px solid #fff;">
-                {% endif %}
-            </div>
+                <div class="position-relative">
+                    {% if data.image %}
+                        <img src="{{ data.image.url }}" alt="Profile Image" class="img-fluid rounded-circle shadow-lg profile-main-img">
+                    {% else %}
+                        <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Default Profile" class="img-fluid rounded-circle shadow-lg profile-main-img">
+                    {% endif %}
+                    <form action="/update_user/" method="POST" enctype="multipart/form-data" class="image-quick-edit" id="quickUpdateForm">
+                        {% csrf_token %}
+                        <label for="profile_pic_input" class="camera-btn" title="Change Photo">
+                            <i class="fas fa-camera"></i>
+                            <input type="file" name="image" id="profile_pic_input" accept="image/*" onchange="document.getElementById('quickUpdateForm').submit();" style="display:none;">
+                        </label>
+                    </form>
+                </div>
             
             <h2 class="premium-title mb-0">{{ data.first_name }} {{ data.last_name }}</h2>
             <p class="premium-subtitle"><i class="fas fa-user-circle"></i> Personal Profile</p>
@@ -18,13 +25,17 @@
 
         <div class="profile-details-grid">
             <div class="row">
-                <div class="col-md-6 premium-input-group">
+                <div class="col-md-4 premium-input-group">
                     <label class="premium-label"><i class="fas fa-envelope"></i> Email</label>
                     <p class="text-dark font-weight-bold text-break">{{ data.email }}</p>
                 </div>
-                <div class="col-md-6 premium-input-group">
+                <div class="col-md-4 premium-input-group">
                     <label class="premium-label"><i class="fas fa-phone"></i> Contact</label>
                     <p class="text-dark font-weight-bold">{{ data.contact }}</p>
+                </div>
+                <div class="col-md-4 premium-input-group">
+                    <label class="premium-label"><i class="fas fa-venus-mars"></i> Gender</label>
+                    <p class="text-dark font-weight-bold">{{ data.gender }}</p>
                 </div>
             </div>
 
@@ -33,12 +44,6 @@
                 <p class="text-dark">{{ data.address }}</p>
             </div>
 
-            <div class="premium-input-group">
-                <label class="premium-label"><i class="fas fa-notes-medical"></i> Health Status</label>
-                <div class="health-badge">
-                    {{ data.health|default:"No updates provided" }}
-                </div>
-            </div>
         </div>
 
         <div class="text-center mt-5">
@@ -50,38 +55,45 @@
 </section>
 
 <style>
-    .profile-image-wrapper {
-        display: inline-block;
-        position: relative;
+    .profile-main-img {
+        width: 160px;
+        height: 160px;
+        object-fit: cover;
+        border: 5px solid #fff;
+        transition: transform 0.3s ease;
     }
-    .profile-image-wrapper::after {
-        content: '';
+
+    .image-quick-edit {
         position: absolute;
-        top: -5px;
-        left: -5px;
-        right: -5px;
-        bottom: -5px;
-        border-radius: 50%;
-        background: var(--secondary-gradient);
-        z-index: -1;
+        bottom: 5px;
+        left: 55%;
+        transform: translateX(-50%);
     }
+
+    .camera-btn {
+        background: #764ba2;
+        color: white;
+        width: 40px;
+        height: 40px;
+        line-height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: block;
+        text-align: center;
+        border: 3px solid #fff;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .camera-btn:hover {
+        background: #667eea;
+        transform: scale(1.1);
+    }
+
     .profile-details-grid {
         background: rgba(255, 255, 255, 0.5);
-        padding: 25px;
-        border-radius: 15px;
+        padding: 30px;
+        border-radius: 20px;
         border: 1px solid rgba(255, 255, 255, 0.3);
-    }
-    .premium-label i {
-        margin-right: 8px;
-        color: #764ba2;
-    }
-    .health-badge {
-        background: rgba(118, 75, 162, 0.1);
-        color: #764ba2;
-        padding: 10px 15px;
-        border-radius: 10px;
-        font-weight: 500;
-        font-size: 0.95rem;
     }
 </style>
 

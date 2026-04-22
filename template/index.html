@@ -33,21 +33,125 @@ Author URL: http://w3layouts.com -->
                 <div class="collapse navbar-collapse" id="navbarScroll">
                     <ul class="navbar-nav ms-auto my-2 my-lg-0 navbar-nav-scroll">
                         <li class="nav-item">
-                            <a class="nav-link " aria-current="page" href="/">Home</a>
+                            <a class="nav-link" aria-current="page" href="/">Home</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="/login/">Login</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/client_reg/">User reg</a>
+                        <!-- Register Dropdown -->
+                        <li class="nav-item" style="position:relative;">
+                            <a class="nav-link reg-nav-btn" href="#" id="registerDropdown"
+                               onclick="toggleRegDropdown(event)">
+                                <i class="fas fa-user-plus me-1"></i> Register &#9662;
+                            </a>
+                            <ul class="reg-dropdown-menu" id="regDropdownMenu">
+                                <li>
+                                    <a class="reg-drop-item" href="/client_reg/">
+                                        <span class="reg-dot" style="background:linear-gradient(135deg,#667eea,#764ba2);"></span>
+                                        <i class="fas fa-user" style="color:#764ba2; font-size:1rem; min-width:16px;"></i>
+                                        <div>
+                                            <strong>Patient</strong>
+                                            <small>Book lab tests &amp; more</small>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li><hr style="margin:4px 0; border-color:#f0f0f0;"></li>
+                                <li>
+                                    <a class="reg-drop-item" href="/doctor_register/">
+                                        <span class="reg-dot" style="background:linear-gradient(135deg,#0072ff,#00c6ff);"></span>
+                                        <i class="fas fa-user-md" style="color:#0072ff; font-size:1rem; min-width:16px;"></i>
+                                        <div>
+                                            <strong>Doctor</strong>
+                                            <small>Manage appointments</small>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li><hr style="margin:4px 0; border-color:#f0f0f0;"></li>
+                                <li>
+                                    <a class="reg-drop-item" href="/pharmacist_register/">
+                                        <span class="reg-dot" style="background:linear-gradient(135deg,#11998e,#38ef7d);"></span>
+                                        <i class="fas fa-pills" style="color:#11998e; font-size:1rem; min-width:16px;"></i>
+                                        <div>
+                                            <strong>Pharmacist</strong>
+                                            <small>Manage medicines &amp; orders</small>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li><hr style="margin:4px 0; border-color:#f0f0f0;"></li>
+                            </ul>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/lab_reg/">Lab reg</a>
-                        </li>
-                        <!-- <li class="nav-item">
-                            <a class="nav-link" href="/staff_reg/">Staff reg</a>
-                        </li> -->
+                        <!-- //Register Dropdown -->
                     </ul>
+                    <style>
+                        .reg-nav-btn {
+                            background: linear-gradient(135deg, #764ba2, #667eea) !important;
+                            color: #fff !important;
+                            border-radius: 25px !important;
+                            padding: 7px 18px !important;
+                            font-weight: 700 !important;
+                            margin-left: 8px;
+                            transition: all 0.25s;
+                            box-shadow: 0 3px 12px rgba(118,75,162,0.25);
+                            cursor: pointer;
+                            user-select: none;
+                        }
+                        .reg-nav-btn:hover {
+                            transform: translateY(-1px);
+                            box-shadow: 0 6px 20px rgba(118,75,162,0.35);
+                            color: #fff !important;
+                        }
+                        .reg-dropdown-menu {
+                            display: none;
+                            position: absolute;
+                            right: 0;
+                            top: calc(100% + 6px);
+                            background: #fff;
+                            border-radius: 16px;
+                            box-shadow: 0 10px 40px rgba(0,0,0,0.14);
+                            padding: 10px;
+                            min-width: 250px;
+                            list-style: none;
+                            z-index: 9999;
+                            animation: dropFadeIn 0.18s ease;
+                        }
+                        .reg-dropdown-menu.reg-open { display: block; }
+                        @keyframes dropFadeIn {
+                            from { opacity: 0; transform: translateY(-6px); }
+                            to   { opacity: 1; transform: translateY(0); }
+                        }
+                        .reg-drop-item {
+                            display: flex;
+                            align-items: center;
+                            gap: 10px;
+                            border-radius: 10px;
+                            padding: 10px 12px;
+                            transition: background 0.2s;
+                            text-decoration: none;
+                            color: inherit;
+                        }
+                        .reg-drop-item:hover { background: #f5f0ff; text-decoration: none; color: inherit; }
+                        .reg-drop-item div strong { display: block; font-size: 0.92rem; color: #2c3e50; line-height: 1.3; }
+                        .reg-drop-item div small  { font-size: 0.75rem; color: #888; }
+                        .reg-dot {
+                            width: 8px; height: 8px; border-radius: 50%;
+                            flex-shrink: 0; display: inline-block;
+                        }
+                    </style>
+                    <script>
+                        function toggleRegDropdown(e) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            var m = document.getElementById('regDropdownMenu');
+                            if (m) m.classList.toggle('reg-open');
+                        }
+                        document.addEventListener('click', function(e) {
+                            var btn = document.getElementById('registerDropdown');
+                            var m   = document.getElementById('regDropdownMenu');
+                            if (m && btn && !btn.contains(e.target) && !m.contains(e.target)) {
+                                m.classList.remove('reg-open');
+                            }
+                        });
+                    </script>
                     <!--  <form action="#error" method="GET" class="d-flex search-header ms-lg-2">
                         <input class="form-control" type="search" placeholder="Enter Keyword..." aria-label="Search"
                             required>
@@ -85,7 +189,7 @@ Author URL: http://w3layouts.com -->
             <div class="main-content-top">
                 <div class="container">
                     <div class="main-content">
-                        <h4>Electronic lab</h4>
+                        <h4>Healthcare Services</h4>
                         <p class="mt-3">Irferendis repudandae fugia rchitecto beatae rederit svitae recusa ndae
                             debitifacere uiimi placeat maxienui </p>
                         <!-- <a href="about.html" class="btn btn-style mt-md-5 mt-4">Read More</a> -->

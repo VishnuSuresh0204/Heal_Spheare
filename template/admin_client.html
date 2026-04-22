@@ -19,6 +19,7 @@
                         <tr>
                             <th>Client Info</th>
                             <th>Contact Details</th>
+                            <th>Gender</th>
                             <th>Health Status</th>
                             <th>Account Status</th>
                             <th>Action</th>
@@ -41,6 +42,13 @@
                                     <div class="mb-1"><i class="fas fa-phone-alt text-info me-2"></i>{{ d.contact }}</div>
                                     <div><i class="fas fa-map-marker-alt text-danger me-2"></i>{{ d.address }}</div>
                                 </div>
+                            </td>
+                            
+                            <!-- Gender -->
+                            <td>
+                                <span class="badge premium-badge-light text-dark">
+                                    <i class="fas fa-venus-mars text-primary me-1"></i> {{ d.gender }}
+                                </span>
                             </td>
 
                             <!-- Health Status -->
@@ -78,7 +86,7 @@
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="5" class="text-center py-5">
+                            <td colspan="6" class="text-center py-5">
                                 <div class="empty-state p-4">
                                     <i class="fas fa-user-injured fa-4x text-muted mb-3" style="opacity: 0.5;"></i>
                                     <h4 class="text-muted font-weight-bold">No clients found</h4>

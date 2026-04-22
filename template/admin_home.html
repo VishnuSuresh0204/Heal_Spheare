@@ -40,22 +40,10 @@ Author URL: http://w3layouts.com
                             <a class="nav-link" href="/admin_client/"><i class="fas fa-users me-1"></i> Client</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="/admin_lab/"><i class="fas fa-flask me-1"></i> Lab</a>
+                            <a class="nav-link" href="/admin_view_doctors/"><i class="fas fa-user-md me-1"></i> Doctors</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="/admin_staff/"><i class="fas fa-user-tie me-1"></i> Staff</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/admin_view_collectors/"><i class="fas fa-truck-loading me-1"></i> Collectors</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/admin_tests/"><i class="fas fa-vials me-1"></i> Tests</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/admin_orders/"><i class="fas fa-clipboard-list me-1"></i> Bookings</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/admin_payments/"><i class="fas fa-receipt me-1"></i> Payments</a>
+                            <a class="nav-link" href="/admin_view_phar/"><i class="fas fa-pills me-1"></i> Pharmacists</a>
                         </li>
                         <li class="nav-item logout-nav">
                             <a class="nav-link" href="/login/"><i class="fas fa-sign-out-alt me-1"></i> Logout</a>
@@ -190,70 +178,217 @@ Author URL: http://w3layouts.com
         }
     </style>
     {% block content %}
-
-    <!-- inner banner -->
+    <!-- Dashboard Hero -->
     <section class="premium-inner-banner py-5">
         <div class="container pt-5 pb-sm-4 pb-2">
             <div class="row align-items-center pt-5">
-                <div class="col-lg-6">
+                <div class="col-lg-7">
+                    <span class="badge rounded-pill bg-soft-light mb-3 px-3 py-2">System Overview</span>
                     <h4 class="inner-text-title font-weight-bold display-4 text-white mb-2">Admin Dashboard</h4>
-                    <p class="text-white-50 mb-4 fs-5">Full platform control and management suite.</p>
-                    <nav aria-label="breadcrumb">
-                        <ol class="breadcrumb premium-breadcrumb">
-                            <li class="breadcrumb-item"><a href="/admin_home/">Home</a></li>
-                            <li class="breadcrumb-item active" aria-current="page">Administrative Panel</li>
-                        </ol>
-                    </nav>
+                    <p class="text-white-50 mb-4 fs-5">Welcome back, Administrator. Here's a quick look at your platform's performance.</p>
                 </div>
-                <div class="col-lg-6 text-center d-none d-lg-block">
-                    <i class="fas fa-user-shield fa-8x text-white" style="opacity: 0.15;"></i>
+                <div class="col-lg-5 text-end d-none d-lg-block">
+                    <div class="glass-clock p-4 rounded-4 text-white text-center">
+                        <h3 id="dashboard-clock" class="mb-0 fw-800">00:00:00</h3>
+                        <p class="mb-0 text-white-50 small">System Time</p>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
+    <!-- Dashboard Content -->
+    <div class="dashboard-wrapper py-5">
+        <div class="container">
+            <!-- Stats Row -->
+            <div class="row stats-row mb-5">
+                <div class="col-md-4 mb-4">
+                    <div class="stat-card glass-card p-4 rounded-4 border-0 shadow-lg text-center h-100">
+                        <div class="stat-icon bg-soft-primary mb-3">
+                            <i class="fas fa-users-medical fa-2x"></i>
+                        </div>
+                        <h5 class="stat-label text-muted mb-1">Total Patients</h5>
+                        <h3 class="stat-value fw-bold text-dark">Active</h3>
+                        <div class="stat-progress mt-3">
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar bg-primary" style="width: 75%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="stat-card glass-card p-4 rounded-4 border-0 shadow-lg text-center h-100">
+                        <div class="stat-icon bg-soft-success mb-3">
+                            <i class="fas fa-user-md fa-2x"></i>
+                        </div>
+                        <h5 class="stat-label text-muted mb-1">Doctors</h5>
+                        <h3 class="stat-value fw-bold text-dark">Verified</h3>
+                        <div class="stat-progress mt-3">
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar bg-success" style="width: 85%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="stat-card glass-card p-4 rounded-4 border-0 shadow-lg text-center h-100">
+                        <div class="stat-icon bg-soft-info mb-3">
+                            <i class="fas fa-pills fa-2x"></i>
+                        </div>
+                        <h5 class="stat-label text-muted mb-1">Pharmacies</h5>
+                        <h3 class="stat-value fw-bold text-dark">Partnered</h3>
+                        <div class="stat-progress mt-3">
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar bg-info" style="width: 60%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row section-title mb-4">
+                <div class="col-12">
+                    <h5 class="fw-bold text-dark border-start border-4 border-primary ps-3">Quick Management</h5>
+                </div>
+            </div>
+            
+            <div class="row action-tiles">
+                <div class="col-md-3 col-sm-6 mb-4">
+                    <a href="/admin_client/" class="action-tile-link">
+                        <div class="action-tile glass-card p-4 rounded-4 text-center">
+                            <i class="fas fa-id-card-alt fa-3x mb-3 text-primary"></i>
+                            <h6 class="fw-bold mb-0">View Clients</h6>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-4">
+                    <a href="/admin_view_doctors/" class="action-tile-link">
+                        <div class="action-tile glass-card p-4 rounded-4 text-center">
+                            <i class="fas fa-stethoscope fa-3x mb-3 text-success"></i>
+                            <h6 class="fw-bold mb-0">Manage Doctors</h6>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-4">
+                    <a href="/admin_view_phar/" class="action-tile-link">
+                        <div class="action-tile glass-card p-4 rounded-4 text-center">
+                            <i class="fas fa-clinic-medical fa-3x mb-3 text-info"></i>
+                            <h6 class="fw-bold mb-0">Pharmacies</h6>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-3 col-sm-6 mb-4">
+                    <a href="/login/" class="action-tile-link">
+                        <div class="action-tile glass-card p-4 rounded-4 text-center logout-tile">
+                            <i class="fas fa-power-off fa-3x mb-3 text-danger"></i>
+                            <h6 class="fw-bold mb-0">Logout</h6>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <style>
+        /* Global & Dashboard Specific Styles */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+            --glass-white: rgba(255, 255, 255, 0.7);
+            --stat-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        .dashboard-wrapper {
+            background-color: #f8fafc;
+            min-height: 50vh;
+        }
+
         .premium-inner-banner {
-            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
-            min-height: 350px;
+            background: var(--primary-gradient);
             position: relative;
             overflow: hidden;
+            border-bottom-left-radius: 50px;
+            border-bottom-right-radius: 50px;
         }
 
-        .premium-inner-banner::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: url('/static/assets/images/inner-banner.jpg') no-repeat center center;
-            background-size: cover;
-            opacity: 0.2;
-            mix-blend-mode: overlay;
-        }
-
-        .premium-breadcrumb {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(5px);
-            padding: 8px 20px;
-            border-radius: 30px;
-            display: inline-flex;
-        }
-
-        .premium-breadcrumb .breadcrumb-item a {
+        .bg-soft-light {
+            background: rgba(255, 255, 255, 0.2);
             color: white;
-            font-weight: 700;
+            backdrop-filter: blur(5px);
         }
 
-        .premium-breadcrumb .breadcrumb-item.active {
-            color: rgba(255, 255, 255, 0.7);
-            font-weight: 600;
+        .glass-clock {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: inline-block;
+        }
+
+        .glass-card {
+            background: white;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.12) !important;
+        }
+
+        .stat-icon {
+            width: 70px;
+            height: 70px;
+            line-height: 70px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .bg-soft-primary { background: rgba(118, 75, 162, 0.1); color: #764ba2; }
+        .bg-soft-success { background: rgba(40, 167, 69, 0.1); color: #28a745; }
+        .bg-soft-info { background: rgba(23, 162, 184, 0.1); color: #17a2b8; }
+
+        .action-tile-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .action-tile i {
+            transition: transform 0.3s ease;
+        }
+
+        .action-tile:hover i {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .logout-tile:hover i {
+            color: #dc3545 !important;
+        }
+
+        /* Clock Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #dashboard-clock {
+            animation: fadeIn 0.8s ease-out;
+            font-size: 2.2rem;
+            letter-spacing: 2px;
         }
     </style>
-    <!-- //inner banner -->
-    {% endblock %}
 
+    <script>
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            const clockElement = document.getElementById('dashboard-clock');
+            if(clockElement) clockElement.textContent = timeString;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+    </script>
+    {% endblock %}
     <!-- footer -->
     <footer class="w3l-footer-29-main">
         <div class="footer-29-w3l py-5">

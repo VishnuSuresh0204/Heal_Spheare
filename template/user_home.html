@@ -34,33 +34,115 @@ Author URL: http://w3layouts.com
                 </button>
                 <div class="collapse navbar-collapse" id="navbarScroll">
                     <ul class="navbar-nav ms-auto my-2 my-lg-0 navbar-nav-scroll">
+
+                        <!-- Home -->
                         <li class="nav-item">
-                            <a class="nav-link" aria-current="page" href="/user_home/">Home</a>
+                            <a class="nav-link" href="/user_home/"><i class="fas fa-home me-1"></i> Home</a>
                         </li>
+
+                        <!-- Doctors Dropdown -->
+                        <li class="nav-item user-drop-wrap" style="position:relative;">
+                            <a class="nav-link user-drop-btn" href="#" onclick="toggleDrop(event,'docDrop')">
+                                <i class="fas fa-user-md me-1"></i> Doctors &#9662;
+                            </a>
+                            <ul class="user-dropdown-menu" id="docDrop">
+                                <li><a class="user-drop-item" href="/user_view_doctors/"><i class="fas fa-search me-2" style="color:#0072ff;"></i>Find Doctors</a></li>
+                                <li><a class="user-drop-item" href="/user_view_appointments/"><i class="fas fa-calendar-check me-2" style="color:#0072ff;"></i>My Appointments</a></li>
+                                <li><a class="user-drop-item" href="/user_view_prescriptions/"><i class="fas fa-file-prescription me-2" style="color:#0072ff;"></i>Prescriptions</a></li>
+                            </ul>
+                        </li>
+
+                        <!-- Pharmacy Dropdown -->
+                        <li class="nav-item user-drop-wrap" style="position:relative;">
+                            <a class="nav-link user-drop-btn" href="#" onclick="toggleDrop(event,'pharmaDrop')">
+                                <i class="fas fa-pills me-1"></i> Pharmacy &#9662;
+                            </a>
+                            <ul class="user-dropdown-menu" id="pharmaDrop">
+                                <li><a class="user-drop-item" href="/view_medicine/"><i class="fas fa-shopping-basket me-2" style="color:#11998e;"></i>Browse Medicines</a></li>
+                                <li><a class="user-drop-item" href="/place_order/"><i class="fas fa-shopping-cart me-2" style="color:#11998e;"></i>My Cart & Orders</a></li>
+                                <li><a class="user-drop-item" href="/user_view_confirmed_orders/"><i class="fas fa-check-double me-2" style="color:#11998e;"></i>Confirmed Orders</a></li>
+                                <li><a class="user-drop-item" href="/user_view_bought_history/"><i class="fas fa-history me-2" style="color:#11998e;"></i>Purchase History</a></li>
+                                <li><a class="user-drop-item" href="/user_invoice/"><i class="fas fa-file-invoice-dollar me-2" style="color:#11998e;"></i>Invoices</a></li>
+                            </ul>
+                        </li>
+
+                        <!-- Feedback -->
                         <li class="nav-item">
-                            <a class="nav-link" href="/user_tests/">Tests</a>
+                            <a class="nav-link" href="/add_feedback/"><i class="fas fa-comment-medical me-1"></i> Feedback</a>
                         </li>
+
+                        <!-- Profile -->
                         <li class="nav-item">
-                            <a class="nav-link" href="/profile_user/">Profile</a>
+                            <a class="nav-link" href="/profile_user/"><i class="fas fa-user-circle me-1"></i> Profile</a>
                         </li>
+
+                        <!-- Logout -->
                         <li class="nav-item">
-                            <a class="nav-link" href="/user_labs/">Labs</a>
+                            <a class="nav-link logout-link" href="/login/"><i class="fas fa-sign-out-alt me-1"></i> Logout</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/user_bookings/">Bookings</a>
-                        </li>
-                        <!-- <li class="nav-item">
-                            <a class="nav-link" href="/user_payments/">Payments</a>
-                        </li> -->
-                        <li class="nav-item">
-                            <a class="nav-link" href="/login/">Log-out</a>
-                        </li>
+
                     </ul>
-                    <!-- <form action="#error" method="GET" class="d-flex search-header ms-lg-2">
-                        <input class="form-control" type="search" placeholder="Enter Keyword..." aria-label="Search"
-                            required>
-                        <button class="btn btn-style" type="submit"><i class="fas fa-search"></i></button>
-                    </form> -->
+
+                    <style>
+                        .user-drop-btn {
+                            font-weight: 700;
+                            cursor: pointer;
+                            user-select: none;
+                        }
+                        .user-dropdown-menu {
+                            display: none;
+                            position: absolute;
+                            top: calc(100% + 4px);
+                            left: 0;
+                            background: #fff;
+                            border-radius: 14px;
+                            box-shadow: 0 10px 40px rgba(0,0,0,0.13);
+                            padding: 8px;
+                            min-width: 230px;
+                            list-style: none;
+                            z-index: 9999;
+                            animation: uDropIn 0.15s ease;
+                        }
+                        .user-dropdown-menu.u-open { display: block; }
+                        @keyframes uDropIn {
+                            from { opacity:0; transform:translateY(-5px); }
+                            to   { opacity:1; transform:translateY(0); }
+                        }
+                        .user-drop-item {
+                            display: flex;
+                            align-items: center;
+                            padding: 9px 12px;
+                            border-radius: 8px;
+                            font-size: 0.9rem;
+                            font-weight: 600;
+                            color: #2c3e50;
+                            text-decoration: none;
+                            transition: background 0.18s;
+                        }
+                        .user-drop-item:hover { background:#f0f4ff; color:#764ba2; text-decoration:none; }
+                        .logout-link { color: #dc3545 !important; font-weight: 700; }
+                        .logout-link:hover { opacity: 0.8; }
+                    </style>
+                    <script>
+                        function toggleDrop(e, id) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            // close others
+                            document.querySelectorAll('.user-dropdown-menu').forEach(function(m) {
+                                if (m.id !== id) m.classList.remove('u-open');
+                            });
+                            var menu = document.getElementById(id);
+                            if (menu) menu.classList.toggle('u-open');
+                        }
+                        document.addEventListener('click', function(e) {
+                            if (!e.target.closest('.user-drop-wrap')) {
+                                document.querySelectorAll('.user-dropdown-menu').forEach(function(m) {
+                                    m.classList.remove('u-open');
+                                });
+                            }
+                        });
+                    </script>
+
                 </div>
                 <!-- toggle switch for light and dark theme -->
                 <div class="cont-ser-position">
@@ -82,21 +164,194 @@ Author URL: http://w3layouts.com
     </header>
     <!-- //header -->
     {% block content %}
-
-    <!-- inner banner -->
-    <section class="inner-banner py-5">
-        <div class="w3l-breadcrumb py-lg-5">
-            <div class="container pt-5 pb-sm-4 pb-2">
-                <h4 class="inner-text-title font-weight-bold pt-5">Join Us</h4>
-                <ul class="breadcrumbs-custom-path">
-                    <li><a href="index.html">Home</a></li>
-                    <li class="active"><i class="fas fa-angle-right mx-2"></i>User</li>
-                </ul>
+    <!-- User Dashboard Hero -->
+    <section class="user-dashboard-hero py-5">
+        <div class="container pt-5 pb-sm-4 pb-2">
+            <div class="row align-items-center pt-5">
+                <div class="col-lg-7">
+                    <span class="badge rounded-pill bg-soft-info mb-3 px-3 py-2 text-uppercase fw-bold">User Portal</span>
+                    <h4 class="inner-text-title font-weight-bold display-4 text-white mb-2">Welcome Back!</h4>
+                    <p class="text-white-50 mb-4 fs-5">Your complete health management suite is at your fingertips. Manage consultations and medications with ease.</p>
+                </div>
+                <div class="col-lg-5 text-end d-none d-lg-block">
+                    <div class="glass-health-card p-4 rounded-4 text-white">
+                        <div class="d-flex align-items-center justify-content-center mb-3">
+                            <i class="fas fa-heartbeat fa-3x pulse-animation"></i>
+                        </div>
+                        <h5 class="fw-bold mb-1">Health Status: Active</h5>
+                        <p class="mb-0 text-white-50 small">Regular Checkup Recommended</p>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
-    <!-- //inner banner -->
+
+    <!-- Main Options Split -->
+    <div class="user-options-wrapper py-5">
+        <div class="container">
+            <div class="row g-4">
+                <!-- Doctor Services Card -->
+                <div class="col-lg-6">
+                    <div class="service-card glass-card p-5 rounded-4 border-0 shadow-lg h-100 position-relative overflow-hidden">
+                        <div class="service-icon-bg"><i class="fas fa-user-md"></i></div>
+                        <div class="position-relative z-index-1">
+                            <span class="text-primary fw-800 text-uppercase small">Medical Consultations</span>
+                            <h2 class="fw-bold text-dark mt-2 mb-3">Professional Doctors</h2>
+                            <p class="text-muted mb-4">Book appointments with specialized doctors, view your prescriptions, and manage your health history in one place.</p>
+                            <div class="d-grid gap-2 d-md-block">
+                                <a href="/user_view_doctors/" class="btn btn-primary btn-lg rounded-pill px-4 me-md-2">
+                                    <i class="fas fa-calendar-check me-2"></i>Book Now
+                                </a>
+                                <a href="/user_view_appointments/" class="btn btn-outline-primary btn-lg rounded-pill px-4">
+                                    View Schedule
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pharmacy Services Card -->
+                <div class="col-lg-6">
+                    <div class="service-card glass-card p-5 rounded-4 border-0 shadow-lg h-100 position-relative overflow-hidden">
+                        <div class="service-icon-bg pharmacy-bg"><i class="fas fa-pills"></i></div>
+                        <div class="position-relative z-index-1">
+                            <span class="text-success fw-800 text-uppercase small">Online Pharmacy</span>
+                            <h2 class="fw-bold text-dark mt-2 mb-3">Medicines & Wellness</h2>
+                            <p class="text-muted mb-4">Browse a wide range of medications, health products, and supplements. fast delivery and authenticated products guaranteed.</p>
+                            <div class="d-flex flex-wrap gap-2 mt-4">
+                                <a href="/view_medicine/" class="btn btn-success rounded-pill px-4 text-white shadow-sm flex-grow-1">
+                                    <i class="fas fa-shopping-bag me-1"></i> Browse
+                                </a>
+                                <a href="/user_view_confirmed_orders/" class="btn btn-warning rounded-pill px-4 text-dark shadow-sm flex-grow-1" style="background-color: #ffc107; border: none; font-weight: 700;">
+                                    <i class="fas fa-credit-card me-1"></i> Pay Approved
+                                </a>
+                                <a href="/place_order/" class="btn btn-outline-success rounded-pill px-4 flex-grow-1">
+                                    <i class="fas fa-truck me-1"></i> Track
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Secondary Actions Row -->
+            <div class="row mt-5">
+                <div class="col-12">
+                    <div class="glass-card p-4 rounded-4 border-0 shadow-sm d-flex align-items-center justify-content-between flex-wrap gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="quick-icon bg-info-soft"><i class="fas fa-prescription-bottle-alt text-info"></i></div>
+                            <div>
+                                <h6 class="mb-0 fw-bold text-dark">Recent Prescriptions</h6>
+                                <p class="mb-0 text-muted small">Update your medication list</p>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="quick-icon bg-warning-soft"><i class="fas fa-star text-warning"></i></div>
+                            <div>
+                                <h6 class="mb-0 fw-bold text-dark">Share Experience</h6>
+                                <p class="mb-0 text-muted small">Help us improve our services</p>
+                            </div>
+                        </div>
+                        <div class="action-buttons">
+                            <a href="/user_view_prescriptions/" class="btn btn-dark rounded-pill px-4 me-2">Prescriptions</a>
+                            <a href="/add_feedback/" class="btn btn-outline-dark rounded-pill px-4">Feedback</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        :root {
+            --user-primary: #0072ff;
+            --user-secondary: #00c6ff;
+            --user-success: #11998e;
+            --user-hero-grad: linear-gradient(135deg, #0072ff 0%, #00c6ff 100%);
+        }
+
+        .user-dashboard-hero {
+            background: var(--user-hero-grad);
+            position: relative;
+            overflow: hidden;
+            border-bottom-left-radius: 60px;
+            border-bottom-right-radius: 60px;
+        }
+
+        .bg-soft-info {
+            background: rgba(255, 255, 255, 0.2);
+            color: white !important;
+            backdrop-filter: blur(5px);
+        }
+
+        .glass-health-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .user-options-wrapper {
+            background-color: #f0f4f8;
+            margin-top: -30px;
+            padding-bottom: 80px;
+        }
+
+        .glass-card {
+            background: white;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.1) !important;
+        }
+
+        .service-icon-bg {
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            font-size: 10rem;
+            opacity: 0.03;
+            transform: rotate(-15deg);
+            color: var(--user-primary);
+        }
+
+        .pharmacy-bg { color: var(--user-success); }
+
+        .btn-primary { background-color: var(--user-primary); border-color: var(--user-primary); }
+        .btn-success { background-color: var(--user-success); border-color: var(--user-success); }
+        .btn-outline-primary { color: var(--user-primary); border-color: var(--user-primary); }
+        .btn-outline-success { color: var(--user-success); border-color: var(--user-success); }
+
+        .quick-icon {
+            width: 50px;
+            height: 50px;
+            line-height: 50px;
+            text-align: center;
+            border-radius: 12px;
+            font-size: 1.2rem;
+        }
+
+        .bg-info-soft { background: rgba(0, 114, 255, 0.1); }
+        .bg-warning-soft { background: rgba(247, 151, 30, 0.1); }
+
+        .pulse-animation {
+            animation: pulse-heart 2s infinite;
+        }
+
+        @keyframes pulse-heart {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+
+        .z-index-1 { z-index: 1; }
+        .fw-800 { font-weight: 800; }
+    </style>
     {% endblock %}
+
 
     <!-- footer -->
     <footer class="w3l-footer-29-main">
@@ -128,7 +383,7 @@ Author URL: http://w3layouts.com
                         <div class="address-grid mt-sm-5 mt-4">
                             <h5 class="top-bold">E-mail</h5>
                             <h5 class="email-cont-text mt-1"> <a href="mailto:photogenic@mail.com"
-                                    class="mail">photogenic@mail.com</a></h5>
+                                     class="mail">photogenic@mail.com</a></h5>
                         </div>
                     </div>
                     <div class="col-lg-2 col-md-6 col-sm-5 footer-list-menu ps-lg-0 mt-lg-0 mt-sm-5 mt-4">
@@ -249,3 +504,4 @@ Author URL: http://w3layouts.com
 </body>
 
 </html>
+>
