@@ -1,0 +1,117 @@
+{% extends "admin_home.html" %}
+{% block content %}
+
+<section class="premium-inner-banner py-5">
+    <div class="container pt-5 pb-sm-4 pb-2">
+        <div class="row align-items-center pt-5">
+            <div class="col-lg-6">
+                <h4 class="inner-text-title font-weight-bold display-4 text-white mb-2">Manage Doctors</h4>
+                <p class="text-white-50 mb-4 fs-5">Review and approve Doctor registrations.</p>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb premium-breadcrumb">
+                        <li class="breadcrumb-item"><a href="/admin_home/">Home</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Doctors</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="col-lg-6 text-center d-none d-lg-block">
+                <i class="fas fa-user-md fa-8x text-white" style="opacity:0.15;"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .premium-inner-banner {
+        background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        min-height: 300px; position: relative; overflow: hidden;
+    }
+    .premium-inner-banner::before {
+        content:''; position:absolute; top:0;left:0;right:0;bottom:0;
+        background:url('/static/assets/images/inner-banner.jpg') no-repeat center center;
+        background-size:cover; opacity:0.2;
+    }
+    .premium-breadcrumb { background:rgba(255,255,255,0.1); backdrop-filter:blur(5px); padding:8px 20px; border-radius:30px; display:inline-flex; }
+    .premium-breadcrumb .breadcrumb-item a { color:white; font-weight:700; }
+    .premium-breadcrumb .breadcrumb-item.active { color:rgba(255,255,255,0.7); font-weight:600; }
+    .table-card { background:#fff; border-radius:16px; box-shadow:0 4px 24px rgba(118,75,162,0.08); padding:2rem; margin:2rem 0; }
+    .table thead th { background: linear-gradient(135deg,#764ba2,#667eea); color:#fff; font-weight:700; border:none; }
+    .badge-pending { background:#ffc107; color:#333; padding:5px 12px; border-radius:20px; font-size:0.8rem; font-weight:700; }
+    .badge-approved { background:#28a745; color:#fff; padding:5px 12px; border-radius:20px; font-size:0.8rem; font-weight:700; }
+    .btn-approve { background:linear-gradient(135deg,#28a745,#20c997); color:#fff; border:none; padding:6px 16px; border-radius:20px; font-weight:700; font-size:0.85rem; transition:all 0.2s; }
+    .btn-approve:hover { opacity:0.85; transform:translateY(-1px); }
+    .btn-reject { background:linear-gradient(135deg,#dc3545,#e83e8c); color:#fff; border:none; padding:6px 16px; border-radius:20px; font-weight:700; font-size:0.85rem; transition:all 0.2s; }
+    .btn-reject:hover { opacity:0.85; transform:translateY(-1px); }
+    .doctor-img { width:45px; height:45px; border-radius:50%; object-fit:cover; border:2px solid #764ba2; }
+</style>
+
+<section class="py-5">
+    <div class="container">
+        <div class="table-card">
+            <h5 class="fw-bold mb-4" style="color:#764ba2;"><i class="fas fa-user-md me-2"></i>All Doctor Registrations</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Photo</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Specialization</th>
+                            <th>License No.</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for d in data %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>
+                                {% if d.image %}
+                                    <img src="/media/{{ d.image }}" class="doctor-img" alt="photo">
+                                {% else %}
+                                    <div style="width:45px;height:45px;border-radius:50%;background:linear-gradient(135deg,#764ba2,#667eea);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;">{{ d.name|first }}</div>
+                                {% endif %}
+                            </td>
+                            <td><strong>{{ d.name }}</strong></td>
+                            <td>{{ d.email }}</td>
+                            <td>{{ d.phone }}</td>
+                            <td>{{ d.specialization }}</td>
+                            <td>{{ d.medical_license_number }}</td>
+                            <td>
+                                {% if d.loginId.is_active == 1 %}
+                                    <span class="badge-approved">Approved</span>
+                                {% else %}
+                                    <span class="badge-pending">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if d.loginId.is_active != 1 %}
+                                <a href="/approve_doctor/?did={{ d.loginId.id }}" class="btn-approve me-1">
+                                    <i class="fas fa-check me-1"></i>Approve
+                                </a>
+                                {% endif %}
+                                <a href="/reject_doctor/?did={{ d.loginId.id }}" class="btn-reject"
+                                   onclick="return confirm('Are you sure you want to reject and delete this doctor?')">
+                                    <i class="fas fa-times me-1"></i>Reject
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="9" class="text-center py-5 text-muted">
+                                <i class="fas fa-user-md fa-3x mb-3 d-block" style="opacity:0.2;"></i>
+                                No doctor registrations yet.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
