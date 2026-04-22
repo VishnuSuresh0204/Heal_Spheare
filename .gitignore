@@ -1,0 +1,7 @@
+*.py[cod]
+__pycache__/
+db.sqlite3
+.dist/
+*.h5
+*.pkl
+static/hts-log.txt
