@@ -1,0 +1,210 @@
+{% extends "doctor/common.html" %}
+{% load static %}
+{% block content %}
+
+<style>
+    .med-detail-hero {
+        background: #f8fafc;
+        padding: 120px 0 60px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .med-main-card {
+        background: white;
+        border-radius: 30px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+        overflow: hidden;
+        border: none;
+        margin-top: -60px;
+    }
+    
+    .med-img-container {
+        padding: 30px;
+        background: #f1f5f9;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 400px;
+    }
+    
+    .med-img-container img {
+        max-width: 100%;
+        max-height: 400px;
+        object-fit: contain;
+        filter: drop-shadow(0 10px 20px rgba(0,0,0,0.1));
+    }
+    
+    .content-area {
+        padding: 50px;
+    }
+    
+    .med-badge-label {
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        font-size: 0.7rem;
+        padding: 6px 14px;
+        border-radius: 30px;
+        margin-bottom: 15px;
+        display: inline-block;
+    }
+    
+    .info-grid-item {
+        background: #f8fafc;
+        padding: 20px;
+        border-radius: 18px;
+        height: 100%;
+        border: 1px solid #f1f5f9;
+    }
+    
+    .info-label {
+        color: #64748b;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-bottom: 5px;
+        display: block;
+    }
+    
+    .info-value {
+        color: #1e293b;
+        font-weight: 800;
+        font-size: 1.1rem;
+    }
+    
+    .side-effects-box {
+        background-color: #fff1f2;
+        border-left: 5px solid #f43f5e;
+        padding: 20px;
+        border-radius: 12px;
+        margin-top: 30px;
+    }
+    
+    .side-effects-box h6 {
+        color: #9f1239;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+    
+    .side-effects-box p {
+        color: #be123c;
+        font-size: 0.9rem;
+        margin-bottom: 0;
+    }
+    
+    .price-circle {
+        background: #0072ff;
+        color: white;
+        padding: 15px 25px;
+        border-radius: 40px;
+        display: inline-block;
+        font-weight: 900;
+        font-size: 1.5rem;
+        box-shadow: 0 10px 20px rgba(0, 114, 255, 0.2);
+    }
+
+    .back-btn {
+        color: #64748b;
+        text-decoration: none;
+        font-weight: 700;
+        transition: all 0.2s;
+    }
+    
+    .back-btn:hover {
+        color: #0072ff;
+    }
+</style>
+
+<!-- Top Breadcrumb Space -->
+<section class="med-detail-hero">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <a href="/dr_viewMedicine/" class="back-btn"><i class="fas fa-arrow-left me-2"></i>Back to Repository</a>
+                <h2 class="fw-bold mt-3">Medicine Analysis Detail</h2>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="pb-5">
+    <div class="container">
+        <div class="card med-main-card">
+            {% for i in data %}
+            <div class="row g-0">
+                <!-- Left: Image Section -->
+                <div class="col-lg-5">
+                    <div class="med-img-container">
+                        {% if i.image %}
+                        <img src="{{ i.image.url }}" alt="{{ i.name }}">
+                        {% else %}
+                        <div class="text-muted opacity-25 text-center">
+                            <i class="fas fa-pills fa-6x mb-3"></i>
+                            <p>No Image Available</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Right: Content Section -->
+                <div class="col-lg-7">
+                    <div class="content-area">
+                        <span class="med-badge-label bg-primary text-white"><i class="fas fa-microscope me-1"></i> Clinical Data</span>
+                        <h1 class="display-5 fw-bold text-dark mb-2">{{ i.name }}</h1>
+                        <p class="text-muted fs-5 mb-4">{{ i.desc }}</p>
+                        
+                        <div class="row g-3 mb-5">
+                            <div class="col-sm-4">
+                                <div class="info-grid-item">
+                                    <span class="info-label">Current Price</span>
+                                    <span class="info-value text-primary">₹{{ i.price }}</span>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="info-grid-item">
+                                    <span class="info-label">Available Qty</span>
+                                    <span class="info-value">{{ i.qty }} Units</span>
+                                </div>
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="info-grid-item text-center">
+                                    <span class="info-label">Shelf Life Exp</span>
+                                    <span class="info-value text-danger">{{ i.expiry|date:"M Y" }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="side-effects-box">
+                            <h6><i class="fas fa-exclamation-triangle me-2"></i>Critical Contraindications / Side Effects</h6>
+                            <p>{{ i.side_effects }}</p>
+                        </div>
+                        
+                        <div class="mt-5 d-flex align-items-center justify-content-between flex-wrap gap-4">
+                            <div>
+                                <span class="text-muted d-block small mb-1">Standard Unit Pricing</span>
+                                <div class="price-circle">₹ {{ i.price }}</div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button onclick="window.print()" class="btn btn-outline-dark rounded-pill px-4 py-3 fw-bold">
+                                    <i class="fas fa-print me-2"></i>Print Report
+                                </button>
+                                <a href="mailto:?subject=Medicine Details: {{ i.name }}&body=Accessing analysis for {{ i.name }}..." class="btn btn-primary rounded-pill px-4 py-3 fw-bold shadow">
+                                    <i class="fas fa-share-alt me-2"></i>Share Analysis
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="row mt-5">
+            <div class="col-12 text-center text-muted small">
+                <i class="fas fa-shield-alt me-1 text-primary"></i> All data is verified by Pharmacist Lic No: {{ pharmacist.pharmacy_license_number|default:"V-DIAG-001" }}
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

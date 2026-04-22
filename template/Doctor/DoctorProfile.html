@@ -1,0 +1,171 @@
+{% extends "Doctor/common.html" %}
+{% block content %}
+
+<!-- inner banner -->
+<section class="inner-banner py-5">
+    <div class="w3l-breadcrumb py-lg-5">
+        <div class="container pt-5 pb-sm-4 pb-2">
+            <h4 class="inner-text-title font-weight-bold pt-5">My Profile</h4>
+            <ul class="breadcrumbs-custom-path">
+                <li><a href="/doctorHome/">Home</a></li>
+                <li class="active"><i class="fas fa-angle-right mx-2"></i>Profile</li>
+            </ul>
+        </div>
+    </div>
+</section>
+<!-- //inner banner -->
+
+<style>
+    .profile-section { background: #f4f7f9; padding: 4rem 0 5rem; min-height: 60vh; }
+    
+    .profile-card {
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: 0 4px 24px rgba(0,114,255,0.08);
+        overflow: hidden;
+        max-width: 600px;
+        margin: 0 auto;
+        border-top: 6px solid #0072ff;
+    }
+    
+    .profile-header {
+        position: relative;
+        text-align: center;
+        padding: 2.5rem 1.5rem 1.5rem;
+        background: #f8fbff;
+        border-bottom: 1px solid #eef2f7;
+    }
+
+    .profile-avatar-wrapper {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 1rem;
+    }
+
+    .profile-avatar {
+        width: 140px; 
+        height: 140px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #fff;
+        box-shadow: 0 8px 20px rgba(0,114,255,0.2);
+    }
+
+    .profile-avatar-ph {
+        width: 140px; 
+        height: 140px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #e8f0ff, #d0e8ff);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 3.5rem; color: #0072ff; opacity: 0.7;
+        margin: 0 auto;
+        border: 4px solid #fff;
+        box-shadow: 0 8px 20px rgba(0,114,255,0.2);
+    }
+
+    .profile-name { font-weight: 800; font-size: 1.6rem; color: #2c3e50; margin-bottom: 5px; }
+    
+    .specialty-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, #0072ff, #00c6ff);
+        color: #fff; font-size: 0.85rem; font-weight: 700;
+        padding: 5px 15px; border-radius: 25px;
+        letter-spacing: 0.5px;
+    }
+
+    .profile-body { padding: 2rem; }
+    
+    .info-list { list-style: none; padding: 0; margin: 0; }
+    .info-list li {
+        display: flex; align-items: flex-start; gap: 15px;
+        padding: 12px 0; border-bottom: 1px solid #f0f0f0;
+    }
+    .info-list li:last-child { border-bottom: none; }
+    
+    .info-icon {
+        width: 36px; height: 36px;
+        border-radius: 50%;
+        background: #e8f0ff; color: #0072ff;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1rem; flex-shrink: 0;
+    }
+    
+    .info-content strong { display: block; font-size: 0.8rem; text-transform: uppercase; color: #888; font-weight: 700; margin-bottom: 2px;}
+    .info-content span { color: #333; font-size: 1rem; font-weight: 600;}
+
+    .btn-update-profile {
+        display: block; width: 100%; text-align: center;
+        background: #0072ff; color: #fff; border: none;
+        padding: 12px 20px; font-weight: 700; font-size: 1rem;
+        border-radius: 8px; margin-top: 1.5rem;
+        transition: all 0.3s ease; text-decoration: none;
+        box-shadow: 0 4px 15px rgba(0,114,255,0.25);
+    }
+    .btn-update-profile:hover {
+        background: #0056b3; color: #fff; text-decoration: none;
+        transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,114,255,0.35);
+    }
+</style>
+
+<section class="profile-section">
+    <div class="container">
+        <div class="row pt-4">
+            <div class="col-12">
+                {% for i in data %}
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <div class="profile-avatar-wrapper">
+                            {% if i.image %}
+                                <img src="/media/{{i.image}}" class="profile-avatar" alt="Doctor Profile Image">
+                            {% else %}
+                                <div class="profile-avatar-ph"><i class="fas fa-user-md"></i></div>
+                            {% endif %}
+                        </div>
+                        <h3 class="profile-name">Dr. {{i.name}}</h3>
+                        <div class="specialty-badge">{{i.specialization}}</div>
+                    </div>
+                    
+                    <div class="profile-body">
+                        <ul class="info-list">
+                            <li>
+                                <div class="info-icon"><i class="fas fa-envelope"></i></div>
+                                <div class="info-content">
+                                    <strong>Email / Login ID</strong>
+                                    <span>{{i.loginId.email}}</span> <!-- Note: Make sure loginId relationship matches this. if not, email fields usually stored here -->
+                                </div>
+                            </li>
+                            <li>
+                                <div class="info-icon"><i class="fas fa-phone-alt"></i></div>
+                                <div class="info-content">
+                                    <strong>Phone Number</strong>
+                                    <span>{{i.phone}}</span>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="info-icon"><i class="fas fa-map-marker-alt"></i></div>
+                                <div class="info-content">
+                                    <strong>Clinic Address</strong>
+                                    <span>{{i.address}}</span>
+                                </div>
+                            </li>
+                            <li>
+                                <div class="info-icon"><i class="fas fa-id-card"></i></div>
+                                <div class="info-content">
+                                    <strong>Medical License</strong>
+                                    <span>{{i.medical_license_number}}</span>
+                                </div>
+                            </li>
+                        </ul>
+                        
+                        <a href="/update_doctorProfile/?id={{i.id}}" class="btn-update-profile">
+                            <i class="fas fa-user-edit me-2"></i> Update Profile
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

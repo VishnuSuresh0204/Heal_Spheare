@@ -1,0 +1,181 @@
+{% extends 'Doctor/common.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+    .rx-page-hero {
+        background: linear-gradient(135deg, #1a5276 0%, #2471a3 100%);
+        padding: 100px 0 60px;
+        color: white;
+        border-bottom-left-radius: 40px;
+        border-bottom-right-radius: 40px;
+    }
+
+    .rx-pad {
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.10);
+        border: 1px solid #e8eef5;
+        overflow: hidden;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .rx-pad-header {
+        background: linear-gradient(135deg, #1a5276, #2471a3);
+        padding: 30px 40px;
+        color: white;
+    }
+
+    .rx-badge {
+        background: rgba(255,255,255,0.15);
+        border: 1px solid rgba(255,255,255,0.3);
+        color: white;
+        padding: 5px 15px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    .rx-body {
+        padding: 40px;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 35px;
+        padding-bottom: 30px;
+        border-bottom: 2px dashed #e2e8f0;
+    }
+
+    .info-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        font-weight: 800;
+        color: #94a3b8;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        font-weight: 700;
+        color: #1e293b;
+        font-size: 1rem;
+    }
+
+    .med-section {
+        background: #f8fafc;
+        border-left: 5px solid #2471a3;
+        border-radius: 0 12px 12px 0;
+        padding: 20px 25px;
+        margin-bottom: 20px;
+    }
+
+    .status-badge-fulfilled {
+        background: #d1fae5;
+        color: #065f46;
+        padding: 5px 16px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    .status-badge-pending {
+        background: #fef9c3;
+        color: #854d0e;
+        padding: 5px 16px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+</style>
+
+<section class="rx-page-hero text-center">
+    <div class="container pb-3">
+        <h3 class="fw-bold mb-1">Issued Prescription Record</h3>
+        <p class="opacity-75 mb-0">Prescription issued by you — read-only clinical view</p>
+    </div>
+</section>
+
+<div class="container py-5 mb-5">
+    <div class="rx-pad">
+        <!-- Header -->
+        <div class="rx-pad-header d-flex justify-content-between align-items-center">
+            <div>
+                <span class="rx-badge mb-2 d-inline-block">PRESCRIPTION RECORD</span>
+                <h4 class="fw-bold mb-0 mt-2">E-Diagnostics Healthcare</h4>
+                <p class="opacity-75 mb-0 small">Reg No: EDIAG-2024 | Medical Records System</p>
+            </div>
+            <div class="text-end">
+                <p class="opacity-75 mb-1 small">Issued On</p>
+                <h5 class="fw-bold mb-0">{{ i.date|date:"d M Y" }}</h5>
+                {% if i.status == "Fulfilled" %}
+                    <span class="status-badge-fulfilled d-inline-block mt-2"><i class="fas fa-check-circle me-1"></i> Fulfilled</span>
+                {% else %}
+                    <span class="status-badge-pending d-inline-block mt-2"><i class="fas fa-clock me-1"></i> {{ i.status }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Body -->
+        <div class="rx-body">
+            <!-- Patient & Doctor Info -->
+            <div class="info-grid">
+                <div>
+                    <p class="info-label">Patient</p>
+                    <p class="info-value">{{ i.uid.first_name }} {{ i.uid.last_name }}</p>
+                    <p class="text-muted small mb-0"><i class="fas fa-phone me-1"></i> {{ i.uid.contact }}</p>
+                    <p class="text-muted small mb-0"><i class="fas fa-envelope me-1"></i> {{ i.uid.email }}</p>
+                </div>
+                <div class="text-end">
+                    <p class="info-label">Attending Physician</p>
+                    <p class="info-value">Dr. {{ i.doctor.name }}</p>
+                    <p class="text-muted small mb-0">{{ i.doctor.specialization|default:"General Physician" }}</p>
+                    <p class="text-muted small mb-0"><i class="fas fa-phone me-1"></i> {{ i.doctor.phone }}</p>
+                </div>
+            </div>
+
+            <!-- Medicines -->
+            <div class="mb-4">
+                <p class="info-label mb-3"><i class="fas fa-pills me-2 text-primary"></i>Prescribed Medications</p>
+                <div class="med-section">
+                    <p class="mb-0 text-dark fw-500" style="line-height: 1.8;">{{ i.medicines|linebreaksbr }}</p>
+                </div>
+            </div>
+
+            <!-- Instructions -->
+            {% if i.instructions %}
+            <div class="mb-4">
+                <p class="info-label mb-3"><i class="fas fa-clipboard-list me-2 text-primary"></i>Clinical Instructions</p>
+                <div class="bg-light p-4 rounded-3">
+                    <p class="mb-0 text-dark" style="font-style: italic;">{{ i.instructions }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Fulfillment Center -->
+            <div class="mb-4">
+                <p class="info-label mb-3"><i class="fas fa-store me-2 text-primary"></i>Assigned Pharmacy</p>
+                <div class="d-flex align-items-center gap-3 bg-light p-3 rounded-3">
+                    <div class="bg-white rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width:48px;height:48px;">
+                        <i class="fas fa-clinic-medical text-primary"></i>
+                    </div>
+                    <div>
+                        <p class="fw-bold mb-0">{{ i.pharmacist.pharmacy_name|default:i.pharmacist.name }}</p>
+                        <p class="text-muted small mb-0">{{ i.pharmacist.address }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-5 pt-3 border-top">
+                <a href="/doc_view_bookings/" class="btn btn-outline-secondary px-5 py-2 rounded-pill fw-bold">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Appointments
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

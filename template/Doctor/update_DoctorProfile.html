@@ -1,0 +1,102 @@
+{% extends "Doctor/common.html" %}
+{% block content %}
+{% load static %}
+
+<!-- inner banner -->
+<section class="inner-banner py-5">
+    <div class="w3l-breadcrumb py-lg-5">
+        <div class="container pt-5 pb-sm-4 pb-2">
+            <h4 class="inner-text-title font-weight-bold pt-5">Update Profile</h4>
+            <ul class="breadcrumbs-custom-path">
+                <li><a href="/doctorHome/">Home</a></li>
+                <li><a href="/doctorProfile/"><i class="fas fa-angle-right mx-2"></i>Profile</a></li>
+                <li class="active"><i class="fas fa-angle-right mx-2"></i>Edit</li>
+            </ul>
+        </div>
+    </div>
+</section>
+<!-- //inner banner -->
+
+<section class="w3l-contact-11 py-5" id="contact">
+    <div class="contacts-main py-lg-5 py-md-4">
+        <div class="container">
+            <div class="title-main text-center mx-auto mb-md-5 mb-4" style="max-width:600px;">
+                <p class="mt-2 text-uppercase fw-bold text-primary">Doctor Information</p>
+                <h3 class="title-style">Update Your Clinic Details</h3>
+            </div>
+            
+            <div class="row justify-content-center">
+                <div class="col-lg-8 shadow-lg rounded p-4 p-md-5 bg-white border-top border-primary border-4">
+                    {% for i in data %}
+                    <form method="POST" class="signin-form" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold text-dark">Full Name <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-primary border-end-0"><i class="fas fa-user-md"></i></span>
+                                    <input type="text" value="{{i.name}}" class="form-control border-start-0 ps-0" placeholder="Name" name="name" required>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold text-dark">Phone Number <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-primary border-end-0"><i class="fas fa-phone-alt"></i></span>
+                                    <input type="text" value="{{i.phone}}" class="form-control border-start-0 ps-0" name="phone" placeholder="Phone Number" required>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-12 mb-4">
+                                <label class="form-label fw-bold text-dark">Clinic Address <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-primary border-end-0"><i class="fas fa-map-marker-alt"></i></span>
+                                    <input type="text" value="{{i.address}}" class="form-control border-start-0 ps-0" name="address" placeholder="Full Clinic Address" required>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold text-dark">Specialization <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-primary border-end-0"><i class="fas fa-stethoscope"></i></span>
+                                    <input type="text" value="{{i.specialization}}" class="form-control border-start-0 ps-0" name="specialization" placeholder="e.g. Cardiologist" required>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold text-dark">Medical License Number <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-primary border-end-0"><i class="fas fa-id-card"></i></span>
+                                    <input type="text" value="{{i.medical_license_number}}" class="form-control border-start-0 ps-0" name="medical_license_number" placeholder="License Number" required>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-12 mb-5">
+                                <label class="form-label fw-bold text-dark">Profile Image</label>
+                                {% if i.image %}
+                                <div class="mb-3 d-flex align-items-center">
+                                    <img src="/media/{{ i.image }}" alt="Current Profile" class="rounded-circle me-3 shadow-sm border border-2 border-white" style="width: 60px; height: 60px; object-fit: cover;">
+                                    <span class="text-muted small">Update photo below if needed</span>
+                                </div>
+                                {% endif %}
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-primary border-end-0"><i class="fas fa-image"></i></span>
+                                    <input type="file" name="image" class="form-control border-start-0 ps-0">
+                                </div>
+                            </div>
+                            
+                            <div class="col-12 text-center mt-2 d-flex gap-3 justify-content-center">
+                                <a href="/doctorProfile/" class="btn btn-style btn-outline-secondary">Cancel</a>
+                                <button type="submit" class="btn btn-style btn-primary shadow">Save Changes <i class="fas fa-paper-plane ms-2"></i></button>
+                            </div>
+                        </div>
+                    </form>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
